@@ -16,6 +16,10 @@
 
   const SAVE_KEY = 'happy_llama_profile_v1';
   const MAX_SAVE_BYTES = 65536;
+  const FB_MAX_AD_INSTANCES = 3;
+  const FB_RETRY_DELAYS_MS = [15000, 30000, 60000];
+  const FB_BANNER_MIN_REFRESH_MS = 45000;
+  const FB_PLAY_URL = 'https://www.facebook.com/gaming/play/2533252167080492/';
 
   function isLocalDevHost() {
     try {
@@ -56,7 +60,12 @@
       this._adsUnlockedPostTti = false;
       this._fbPreloadedAds = {};
       this._fbPreloading = {};
+      this._fbRetryCounts = {};
+      this._fbRetryTimers = {};
       this._fbRewardedSupported = false;
+      this._fbBannerSupported = false;
+      this._bannerVisible = false;
+      this._lastBannerLoadMs = 0;
       this._ttAdInstance = null;
       this._ttAdUnitId = '';
     }
@@ -79,6 +88,17 @@
       const byName = fbCfg.placements && logicalPlacement ? fbCfg.placements[logicalPlacement] : '';
       const raw = (byName || fbCfg.rewardedPlacementId || '').trim();
       return raw;
+    }
+
+    _resolveFacebookBannerPlacementId() {
+      const fbCfg = getAdConfig().facebook || {};
+      return (fbCfg.bannerPlacementId || '').trim();
+    }
+
+    _countFbActiveAdInstances() {
+      const loaded = Object.keys(this._fbPreloadedAds).length;
+      const loading = Object.keys(this._fbPreloading).filter((k) => this._fbPreloading[k]).length;
+      return loaded + loading;
     }
 
     _resolveTikTokAdUnitId() {
@@ -111,6 +131,9 @@
           this._fbRewardedSupported =
             typeof global.FBInstant.getRewardedVideoAsync === 'function' &&
             (apis.length === 0 || apis.includes('getRewardedVideoAsync'));
+          this._fbBannerSupported =
+            typeof global.FBInstant.loadBannerAdAsync === 'function' &&
+            (apis.length === 0 || apis.includes('loadBannerAdAsync'));
         } catch (_) {
           // Graceful fallback if opened outside FB shell
         }
@@ -164,16 +187,146 @@
     _preloadFacebookRewarded(placementId) {
       if (this.kind !== 'facebook' || !this._fbRewardedSupported || !placementId) return;
       if (this._fbPreloadedAds[placementId] || this._fbPreloading[placementId]) return;
+      if (this._countFbActiveAdInstances() >= FB_MAX_AD_INSTANCES) return;
+      if (this._fbRetryTimers[placementId]) {
+        global.clearTimeout(this._fbRetryTimers[placementId]);
+        delete this._fbRetryTimers[placementId];
+      }
       this._fbPreloading[placementId] = true;
       global.FBInstant.getRewardedVideoAsync(placementId)
         .then((ad) => ad.loadAsync().then(() => ad))
         .then((loadedAd) => {
           this._fbPreloadedAds[placementId] = loadedAd;
           this._fbPreloading[placementId] = false;
+          this._fbRetryCounts[placementId] = 0;
         })
         .catch(() => {
           this._fbPreloading[placementId] = false;
+          const retries = this._fbRetryCounts[placementId] || 0;
+          if (retries < FB_RETRY_DELAYS_MS.length) {
+            const delayMs = FB_RETRY_DELAYS_MS[retries];
+            this._fbRetryCounts[placementId] = retries + 1;
+            this._fbRetryTimers[placementId] = global.setTimeout(() => {
+              delete this._fbRetryTimers[placementId];
+              this._preloadFacebookRewarded(placementId);
+            }, delayMs);
+          }
         });
+    }
+
+    showBanner() {
+      if (!this.isReady || !this._adsUnlockedPostTti) return;
+      if (this.kind !== 'facebook' || !this._fbBannerSupported) return;
+      const bannerPid = this._resolveFacebookBannerPlacementId();
+      if (!bannerPid) return;
+      const now = Date.now();
+      if (this._bannerVisible && (now - this._lastBannerLoadMs) < FB_BANNER_MIN_REFRESH_MS) return;
+      if ((now - this._lastBannerLoadMs) < FB_BANNER_MIN_REFRESH_MS && this._lastBannerLoadMs > 0) return;
+      this._lastBannerLoadMs = now;
+      try {
+        global.FBInstant.loadBannerAdAsync(bannerPid)
+          .then(() => { this._bannerVisible = true; })
+          .catch(() => { this._bannerVisible = false; });
+      } catch (_) {
+        this._bannerVisible = false;
+      }
+    }
+
+    hideBanner() {
+      if (this.kind !== 'facebook' || !this._bannerVisible) return;
+      this._bannerVisible = false;
+      try {
+        if (typeof global.FBInstant?.hideBannerAdAsync === 'function') {
+          global.FBInstant.hideBannerAdAsync().catch(() => {});
+        }
+      } catch (_) {}
+    }
+
+    captureShareImageBase64(sourceCanvas) {
+      try {
+        const out = document.createElement('canvas');
+        out.width = 600;
+        out.height = 315;
+        const g = out.getContext('2d');
+        g.fillStyle = '#24150e';
+        g.fillRect(0, 0, out.width, out.height);
+        if (sourceCanvas && sourceCanvas.width > 0 && sourceCanvas.height > 0) {
+          const scale = Math.max(out.width / sourceCanvas.width, out.height / sourceCanvas.height);
+          const dw = sourceCanvas.width * scale;
+          const dh = sourceCanvas.height * scale;
+          g.drawImage(sourceCanvas, (out.width - dw) / 2, (out.height - dh) / 2, dw, dh);
+        }
+        g.fillStyle = 'rgba(20, 12, 8, 0.72)';
+        g.fillRect(0, out.height - 56, out.width, 56);
+        g.fillStyle = '#ffe047';
+        g.font = 'bold 28px Impact, sans-serif';
+        g.textAlign = 'center';
+        g.fillText('HAPPY LLAMA — WILD TRAIL RUNNER', out.width / 2, out.height - 19);
+        return out.toDataURL('image/jpeg', 0.82);
+      } catch (_) {
+        return '';
+      }
+    }
+
+    async shareProgress({ score = 0, canvas = null } = {}) {
+      const safeScore = Math.max(0, Math.floor(score || 0));
+      const text = safeScore > 0
+        ? `Can you beat my ${safeScore}m trail run in Happy Llama?`
+        : 'Ride the wild trails with me in Happy Llama!';
+      if (this.kind === 'facebook' && typeof global.FBInstant?.shareAsync === 'function') {
+        try {
+          const image = this.captureShareImageBase64(canvas);
+          await global.FBInstant.shareAsync({
+            intent: 'CHALLENGE',
+            image,
+            text,
+            data: { challengeScore: safeScore },
+          });
+          return { ok: true, method: 'fb_share' };
+        } catch (_) {
+          return { ok: false, method: 'fb_share' };
+        }
+      }
+      if (global.navigator && typeof global.navigator.share === 'function') {
+        try {
+          await global.navigator.share({ title: 'Happy Llama', text, url: FB_PLAY_URL });
+          return { ok: true, method: 'web_share' };
+        } catch (_) {}
+      }
+      if (global.navigator?.clipboard && typeof global.navigator.clipboard.writeText === 'function') {
+        try {
+          await global.navigator.clipboard.writeText(`${text} ${FB_PLAY_URL}`);
+          return { ok: true, method: 'clipboard' };
+        } catch (_) {}
+      }
+      return { ok: false, method: 'none' };
+    }
+
+    async inviteFriend({ score = 0, canvas = null } = {}) {
+      const safeScore = Math.max(0, Math.floor(score || 0));
+      const text = safeScore > 0
+        ? `Join me on Happy Llama! My best trail run is ${safeScore}m.`
+        : 'Ride with me in Happy Llama!';
+      if (this.kind === 'facebook') {
+        const image = this.captureShareImageBase64(canvas);
+        if (typeof global.FBInstant?.inviteAsync === 'function') {
+          try {
+            await global.FBInstant.inviteAsync({
+              image,
+              text,
+              data: { inviteScore: safeScore },
+            });
+            return { ok: true, method: 'fb_invite' };
+          } catch (_) {}
+        }
+        if (typeof global.FBInstant?.context?.chooseAsync === 'function') {
+          try {
+            await global.FBInstant.context.chooseAsync();
+            return { ok: true, method: 'fb_context' };
+          } catch (_) {}
+        }
+      }
+      return this.shareProgress({ score: safeScore, canvas });
     }
 
     _initTikTokRewardedPostTti() {
@@ -295,10 +448,15 @@
           let ad = this._fbPreloadedAds[pid];
           delete this._fbPreloadedAds[pid];
           if (!ad) {
+            if (this._countFbActiveAdInstances() >= FB_MAX_AD_INSTANCES) {
+              this._emitPause(false);
+              return false;
+            }
             ad = await global.FBInstant.getRewardedVideoAsync(pid);
             await ad.loadAsync();
           }
           await ad.showAsync();
+          this._fbRetryCounts[pid] = 0;
           this._emitPause(false);
           // Warm next impression asynchronously for snappy future opt-ins
           this._preloadFacebookRewarded(pid);

@@ -4,11 +4,11 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Happy Llama</title>
-  <link rel="icon" type="image/png" sizes="32x32" href="./assets/icon-32x32.png?v=18" />
-  <link rel="icon" type="image/png" sizes="16x16" href="./assets/icon-16x16.png?v=18" />
-  <link rel="apple-touch-icon" sizes="192x192" href="./assets/icon-192x192.png?v=18" />
-  <link rel="stylesheet" href="./ui-theme.css?v=18" />
-  <link rel="stylesheet" href="./styles.css?v=18" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/icon-32x32.png?v=19" />
+  <link rel="icon" type="image/png" sizes="16x16" href="./assets/icon-16x16.png?v=19" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./assets/icon-192x192.png?v=19" />
+  <link rel="stylesheet" href="./ui-theme.css?v=19" />
+  <link rel="stylesheet" href="./styles.css?v=19" />
 </head>
 <body>
   <div id="app">
@@ -33,6 +33,10 @@
           </button>
         </div>
         <div class="top-actions">
+          <button class="icon-btn" id="btn-invite" type="button" title="Invite Friends" aria-label="Invite Friends">
+            <span>🤝</span>
+            <span class="micro-tag">INVITE</span>
+          </button>
           <button class="icon-btn" id="btn-biome" type="button" title="Switch Trail" aria-label="Switch Trail">
             <svg class="ic" viewBox="0 0 24 24"><path d="M3 19L10 6l4 7 3-4 4 10H3z" fill="#7dff7a" stroke="#181024" stroke-width="2" stroke-linejoin="round"/></svg>
             <span id="hub-world-badge" class="micro-tag">ANDES</span>
@@ -46,7 +50,7 @@
 
       <div class="hub-hero">
         <h1 class="game-title">
-          <img class="game-logo-pixel" src="./assets/logo-pixel.png?v=18" alt="HAPPY LLAMA" draggable="false" />
+          <img class="game-logo-pixel" src="./assets/logo-pixel.png?v=19" alt="HAPPY LLAMA" draggable="false" />
         </h1>
         <div id="hub-missions-card" class="missions-card" aria-label="Active Trail Hunts">
           <div class="missions-header">
@@ -374,6 +378,10 @@
           <span id="btn-post-offer-label">2X</span>
         </button>
 
+        <button class="btn btn-daily btn-share-run" id="btn-share-run" type="button">
+          <span>📤 CHALLENGE FRIEND</span>
+        </button>
+
         <div class="modal-btn-row">
           <button class="btn btn-subtle btn-square" id="btn-go-hub" type="button" aria-label="Camp">
             <svg class="ic" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9h-6v-6H9v6H3v-9z" fill="#ffffff"/></svg>
@@ -385,18 +393,20 @@
         </div>
       </div>
     </section>
+    <!-- GLOBAL SOCIAL ACTION TOAST -->
+    <div id="social-toast" class="social-toast hidden" aria-live="polite"></div>
   </div>
 
-  <script src="./ad-config.js?v=18"></script>
-  <script src="./platform-bridge.js?v=18"></script>
-  <script src="./audio-synth.js?v=18"></script>
-  <script src="./sprites-shared.js?v=18"></script>
-  <script src="./sprites-mounts.js?v=18"></script>
-  <script src="./sprites-riders.js?v=18"></script>
-  <script src="./sprites-world.js?v=18"></script>
-  <script src="./pixel-sprites.js?v=18"></script>
-  <script src="./biomes.js?v=18"></script>
-  <script src="./ui-modals.js?v=18"></script>
-  <script src="./game.js?v=18"></script>
+  <script src="./ad-config.js?v=19"></script>
+  <script src="./platform-bridge.js?v=19"></script>
+  <script src="./audio-synth.js?v=19"></script>
+  <script src="./sprites-shared.js?v=19"></script>
+  <script src="./sprites-mounts.js?v=19"></script>
+  <script src="./sprites-riders.js?v=19"></script>
+  <script src="./sprites-world.js?v=19"></script>
+  <script src="./pixel-sprites.js?v=19"></script>
+  <script src="./biomes.js?v=19"></script>
+  <script src="./ui-modals.js?v=19"></script>
+  <script src="./game.js?v=19"></script>
 </body>
 </html>

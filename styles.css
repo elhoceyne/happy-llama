@@ -24,6 +24,32 @@
   gap: 6px;
 }
 
+.btn-share-run {
+  width: 100%;
+  min-height: 48px;
+  font-size: 16px;
+}
+
+.social-toast {
+  position: absolute;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 18px);
+  transform: translateX(-50%);
+  z-index: 60;
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: 3px solid var(--ink-hard);
+  background: linear-gradient(180deg, rgba(44, 72, 42, 0.96), rgba(24, 42, 24, 0.96));
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.55);
+  color: var(--gold-bright);
+  font-family: var(--font-display);
+  font-size: 16px;
+  letter-spacing: 0.7px;
+  text-shadow: 0 2px 0 var(--ink-hard);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
 .micro-tag {
   font-family: var(--font-display);
   font-size: 13px;

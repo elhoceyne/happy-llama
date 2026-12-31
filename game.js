@@ -272,6 +272,7 @@
     wardrobeCount: document.getElementById('wardrobe-count'),
     icSoundOn: document.getElementById('ic-sound-on'),
     icSoundOff: document.getElementById('ic-sound-off'),
+    btnInvite: document.getElementById('btn-invite'),
     btnBiome: document.getElementById('btn-biome'),
     btnMute: document.getElementById('btn-mute'),
     btnPlay: document.getElementById('btn-play'),
@@ -337,13 +338,16 @@
     btnReviveLabel: document.getElementById('btn-revive-label'),
     btnPostOffer: document.getElementById('btn-post-offer'),
     btnPostOfferLabel: document.getElementById('btn-post-offer-label'),
+    btnShareRun: document.getElementById('btn-share-run'),
     btnRestart: document.getElementById('btn-restart'),
     btnGoHub: document.getElementById('btn-go-hub'),
+    socialToast: document.getElementById('social-toast'),
   };
 
   let profile = createFreshProfile();
   let cloudSaveTimer = null;
   let toastTimer = null;
+  let socialToastTimer = null;
   let slotSpinning = false;
   let state = 'hub';
   let sessionAdPromptsShown = 0;
@@ -2199,6 +2203,16 @@
   // =========================================================================
   // STORE, STABLES & WARDROBE MODALS (Delegated to window.HappyLlamaUI)
   // =========================================================================
+  function showSocialToast(msg) {
+    if (!ui.socialToast) return;
+    ui.socialToast.textContent = msg;
+    ui.socialToast.classList.remove('hidden');
+    if (socialToastTimer) global.clearTimeout(socialToastTimer);
+    socialToastTimer = global.setTimeout(() => {
+      ui.socialToast.classList.add('hidden');
+    }, 2200);
+  }
+
   function showOnly(mode) {
     ui.hub.classList.toggle('hidden', mode !== 'hub');
     ui.hud.classList.toggle('hidden', mode !== 'hud');
@@ -2208,6 +2222,11 @@
     if (mode !== 'store' && ui.store) ui.store.classList.add('hidden');
     if (mode !== 'wardrobe') ui.wardrobe.classList.add('hidden');
     if (mode !== 'stables') ui.stables.classList.add('hidden');
+    if (mode === 'hub') {
+      platform.showBanner?.();
+    } else if (mode === 'hud') {
+      platform.hideBanner?.();
+    }
   }
 
   function refreshStoreModal() {
@@ -2421,6 +2440,31 @@
       audio.play('slot_win');
       persistImmediate();
       refreshHubMeta();
+    });
+  }
+
+  if (ui.btnInvite) {
+    ui.btnInvite.addEventListener('click', async () => {
+      audio.play('tap');
+      const res = await platform.inviteFriend({ score: profile.telemetry.personalBest || 0, canvas });
+      if (res && res.ok && res.method === 'clipboard') {
+        showSocialToast('INVITE LINK COPIED! 🤝');
+      } else if (res && res.ok && (res.method === 'fb_invite' || res.method === 'fb_context' || res.method === 'fb_share')) {
+        showSocialToast('INVITE SENT! 🤝');
+      }
+    });
+  }
+
+  if (ui.btnShareRun) {
+    ui.btnShareRun.addEventListener('click', async () => {
+      audio.play('tap');
+      const score = (lastRunResult && lastRunResult.score) || profile.telemetry.personalBest || 0;
+      const res = await platform.shareProgress({ score, canvas });
+      if (res && res.ok && res.method === 'clipboard') {
+        showSocialToast('CHALLENGE LINK COPIED! 📤');
+      } else if (res && res.ok && res.method === 'fb_share') {
+        showSocialToast('CHALLENGE SHARED! 📤');
+      }
     });
   }
 
@@ -2704,6 +2748,7 @@
     updateMuteIcon();
     render(performance.now());
     await platform.signalGameReady();
+    if (state === 'hub') platform.showBanner?.();
     global.requestAnimationFrame(loop);
   }
 
