@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Happy Llama</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/icon-32x32.png?v=18" />
+  <link rel="icon" type="image/png" sizes="16x16" href="./assets/icon-16x16.png?v=18" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./assets/icon-192x192.png?v=18" />
+  <link rel="stylesheet" href="./ui-theme.css?v=18" />
+  <link rel="stylesheet" href="./styles.css?v=18" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="game-canvas" aria-label="Happy Llama Game"></canvas>
+
+    <!-- HUB OVERLAY (Natural Wilderness Mounted UI + 3-Hunt Rank Card) -->
+    <section id="hub-screen" class="overlay">
+      <header class="top-bar">
+        <div class="top-stats">
+          <div class="stat-pill coin-pill">
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ffd129" stroke="#241508" stroke-width="2"/><polygon points="12,5 14,10 19,10 15,13 16.5,18 12,15 7.5,18 9,13 5,10 10,10" fill="#fff7b2"/></svg>
+            <span id="hub-coins">0</span>
+          </div>
+          <div class="stat-pill best-pill">
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v4a6 6 0 0 1-12 0V4zm-3 1h3v4H4a2 2 0 0 1-1-4zm18 0h-3v4h2a2 2 0 0 0 1-4zM10 14h4v4h3v2H7v-2h3v-4z" fill="#ffe047" stroke="#241508" stroke-width="1.4"/></svg>
+            <span id="hub-best">0m</span>
+          </div>
+          <button class="stat-pill heart-pill" id="hub-hearts-pill" type="button" title="Craft Second-Wind Herb (12 Coins)" aria-label="Second-Wind Herbs">
+            <span>🌿</span>
+            <span id="hub-hearts">1</span>
+            <span class="heart-plus hidden" id="hub-heart-plus">+</span>
+          </button>
+        </div>
+        <div class="top-actions">
+          <button class="icon-btn" id="btn-biome" type="button" title="Switch Trail" aria-label="Switch Trail">
+            <svg class="ic" viewBox="0 0 24 24"><path d="M3 19L10 6l4 7 3-4 4 10H3z" fill="#7dff7a" stroke="#181024" stroke-width="2" stroke-linejoin="round"/></svg>
+            <span id="hub-world-badge" class="micro-tag">ANDES</span>
+          </button>
+          <button class="icon-btn" id="btn-mute" type="button" title="Sound" aria-label="Toggle Sound">
+            <svg id="ic-sound-on" class="ic" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z" fill="#ffffff"/></svg>
+            <svg id="ic-sound-off" class="ic hidden" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4zm12 0l5 6m0-6l-5 6" fill="#ffffff" stroke="#ff425e" stroke-width="2.4" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="hub-hero">
+        <h1 class="game-title">
+          <img class="game-logo-pixel" src="./assets/logo-pixel.png?v=18" alt="HAPPY LLAMA" draggable="false" />
+        </h1>
+        <div id="hub-missions-card" class="missions-card" aria-label="Active Trail Hunts">
+          <div class="missions-header">
+            <span class="rank-badge">★ LV.<span id="hub-rank">1</span></span>
+            <div id="hub-rank-stars" class="rank-stars" aria-label="Rank Progress">
+              <span class="star-dot"></span><span class="star-dot"></span><span class="star-dot"></span>
+            </div>
+          </div>
+          <div id="hub-missions-list" class="missions-list"></div>
+        </div>
+      </div>
+
+      <div class="hub-footer">
+        <div id="hub-stamp-dots" class="stamp-dots" aria-label="Bonus Stamp Progress">
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        </div>
+
+        <button class="btn btn-play" id="btn-play" type="button">
+          <svg class="ic ic-lg" viewBox="0 0 24 24"><polygon points="6,4 20,12 6,20" fill="#ffffff"/></svg>
+          <span>RIDE</span>
+        </button>
+
+        <div class="hub-actions">
+          <button class="btn btn-stables" id="btn-stables" type="button">
+            <span class="badge-dot hidden" id="badge-stables">!</span>
+            <span>🐎</span>
+            <span>RIDERS</span>
+          </button>
+
+          <button class="btn btn-store" id="btn-store" type="button">
+            <span class="badge-dot hidden" id="badge-store">!</span>
+            <span>⛺</span>
+            <span>STORE</span>
+          </button>
+
+          <button class="btn btn-wardrobe" id="btn-wardrobe" type="button">
+            <span>🎒</span>
+            <span>GEAR</span>
+            <span class="btn-count-chip" id="wardrobe-count">0</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RUN HUD (Clean Mounted Rider HUD + Ergonomic Throw Weapon Button) -->
+    <section id="hud-screen" class="overlay hidden">
+      <div class="hud-top">
+        <button class="icon-btn" id="btn-pause" type="button" aria-label="Pause">
+          <svg class="ic" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1" fill="#ffffff"/><rect x="14" y="5" width="4" height="14" rx="1" fill="#ffffff"/></svg>
+        </button>
+
+        <div class="score-block">
+          <div id="hud-score" class="score-main">0m</div>
+          <div id="boss-hud" class="boss-hud hidden" aria-label="Wild Boss Health">
+            <span id="boss-name" class="boss-name">🦅 GREAT CONDOR</span>
+            <div class="boss-hp-track"><div id="boss-hp-fill" class="boss-hp-fill"></div></div>
+          </div>
+          <div id="hud-fever" class="fever-badge hidden">x2</div>
+        </div>
+
+        <div class="hud-right-pills">
+          <div id="hud-tokens-pill" class="stat-pill token-pill hidden" aria-label="Totem Charms">
+            <span>🪵</span>
+            <span id="hud-tokens">0</span>
+          </div>
+          <div class="stat-pill coin-pill">
+            <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffd129" stroke="#241508" stroke-width="2"/></svg>
+            <span id="hud-coins">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Mid-Run Hunt Completion Toast -->
+      <div id="mission-toast" class="mission-toast hidden" aria-live="polite">
+        <span>★</span>
+        <span id="mission-toast-text">HUNT DONE! +2 🪙</span>
+      </div>
+
+      <!-- Ephemeral 2-second visual hint on first run only -->
+      <div id="tap-hint" class="tap-hint hidden" aria-hidden="true">
+        <svg class="ic ic-lg" viewBox="0 0 24 24"><path d="M12 4l-6 7h4v9h4v-9h4z" fill="#ffe047" stroke="#181024" stroke-width="2"/></svg>
+        <span>TAP JUMP · HOLD ⬇️ DUCK</span>
+      </div>
+
+      <div class="hud-bottom">
+        <div class="boost-row">
+          <div class="boost-track">
+            <div id="hud-boost-fill" class="boost-fill"></div>
+          </div>
+          <div class="hud-bottom-actions">
+            <button class="btn btn-duck" id="btn-duck" type="button" title="Duck (S / Down)">
+              <span>⬇️ DUCK</span>
+            </button>
+            <button class="btn btn-throw" id="btn-throw" type="button" title="Throw Weapon (D / F)">
+              <span id="throw-cd-fill" class="throw-cd-fill"></span>
+              <span class="throw-fg">🎯 <span id="btn-throw-label">SPEAR</span></span>
+            </button>
+            <button class="btn btn-boost" id="btn-boost" type="button" disabled>
+              <span>🐎 SPRINT</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TRAIL STORE MODAL (Packs, Second-Wind Herbs & Daily Camp Supply) -->
+    <section id="store-modal" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-card modal-wide">
+        <div class="modal-header">
+          <h2>TRAIL STORE</h2>
+          <div class="modal-header-actions">
+            <button class="icon-btn icon-btn-sm" id="btn-store-odds" type="button" title="Drop Rates" aria-label="Drop Rates">i</button>
+            <button class="icon-btn icon-btn-sm" id="btn-store-close" type="button" aria-label="Close">
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="#fff9ec" stroke-width="3.2" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="modal-balance-bar">
+          <div class="stat-pill coin-pill">
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ffd129" stroke="#241508" stroke-width="2"/><polygon points="12,5 14,10 19,10 15,13 16.5,18 12,15 7.5,18 9,13 5,10 10,10" fill="#fff7b2"/></svg>
+            <span id="store-coins">0</span>
+          </div>
+          <div class="stat-pill heart-pill">
+            <span>🌿</span>
+            <span id="store-herbs">1</span>
+          </div>
+        </div>
+
+        <div id="store-odds-drawer" class="odds-drawer hidden">
+          Drop Rates: Common 60% · Rare 25% · Epic 12% · Mythic 3% · Pity <span id="pity-inline">0/10 · 0/35</span>
+        </div>
+
+        <div class="store-list">
+          <div class="store-card store-card-featured">
+            <div class="store-card-top">
+              <div class="store-art-frame">
+                <canvas id="store-pack-canvas" width="72" height="72"></canvas>
+              </div>
+              <div class="store-card-info">
+                <div class="store-card-title">TRAIL GEAR PACK</div>
+                <div class="store-card-desc">Unlock hats, masks, cloaks, trails &amp; auras.</div>
+                <div class="store-pity-bars">
+                  <div class="pity-row">
+                    <span class="pity-label">EPIC</span>
+                    <div class="pity-track"><div id="store-epic-fill" class="pity-fill pity-epic"></div></div>
+                    <span id="store-epic-count" class="pity-count">0/10</span>
+                  </div>
+                  <div class="pity-row">
+                    <span class="pity-label">MYTHIC</span>
+                    <div class="pity-track"><div id="store-mythic-fill" class="pity-fill pity-fill-mythic"></div></div>
+                    <span id="store-mythic-count" class="pity-count">0/35</span>
+                  </div>
+                </div>
+                <div class="store-card-hint" id="store-pack-hint"></div>
+              </div>
+            </div>
+            <button class="btn btn-pack store-card-cta" id="btn-pack" type="button">
+              <span class="badge-dot hidden" id="badge-pack">!</span>
+              <span id="btn-pack-label">OPEN PACK 15</span>
+              <svg class="ic ic-coin-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ffd129" stroke="#241508" stroke-width="2"/><polygon points="12,5 14,10 19,10 15,13 16.5,18 12,15 7.5,18 9,13 5,10 10,10" fill="#fff7b2"/></svg>
+            </button>
+          </div>
+
+          <div class="store-card store-card-herb">
+            <div class="store-card-top">
+              <div class="store-art-frame">
+                <canvas id="store-herb-canvas" width="72" height="72"></canvas>
+              </div>
+              <div class="store-card-info">
+                <div class="store-card-title">SECOND-WIND HERB</div>
+                <div class="store-card-desc">Revive mid-run with a golden sunbeam!</div>
+                <div class="store-card-hint" id="store-herb-hint">Owned: 1 · Auto-offered on tumble!</div>
+              </div>
+            </div>
+            <button class="btn btn-herb store-card-cta" id="btn-buy-herb" type="button">
+              <span>🌿 CRAFT HERB 12</span>
+              <svg class="ic ic-coin-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ffd129" stroke="#241508" stroke-width="2"/><polygon points="12,5 14,10 19,10 15,13 16.5,18 12,15 7.5,18 9,13 5,10 10,10" fill="#fff7b2"/></svg>
+            </button>
+          </div>
+
+          <div class="store-card store-card-daily" id="store-daily-card">
+            <div class="store-card-top">
+              <div class="store-art-frame">
+                <canvas id="store-daily-canvas" width="72" height="72"></canvas>
+              </div>
+              <div class="store-card-info">
+                <div class="store-card-title">DAILY CAMP SUPPLY</div>
+                <div class="store-card-desc">Watch 1 short video for a free Trail Gear roll!</div>
+              </div>
+            </div>
+            <button class="btn btn-daily store-card-cta" id="btn-daily" type="button">
+              <span>🎁 CLAIM FREE</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIDERS & MOUNTS STABLES MODAL (Boss-Gated + Hard-Earned Coin Unlocks!) -->
+    <section id="stables-modal" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-card modal-wide">
+        <div class="modal-header">
+          <h2>RIDERS &amp; MOUNTS</h2>
+          <div class="modal-header-actions">
+            <div class="stat-pill coin-pill">
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ffd129" stroke="#241508" stroke-width="2"/><polygon points="12,5 14,10 19,10 15,13 16.5,18 12,15 7.5,18 9,13 5,10 10,10" fill="#fff7b2"/></svg>
+              <span id="stables-coins">0</span>
+            </div>
+            <button class="icon-btn icon-btn-sm" id="btn-stables-close" type="button" aria-label="Close">
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="#fff9ec" stroke-width="3.2" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+        </div>
+        <div id="stables-grid" class="stables-grid"></div>
+      </div>
+    </section>
+
+    <!-- TOTEM DRAW MODAL (Natural End-of-Run Fortune Stone!) -->
+    <section id="slot-modal" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-card modal-compact">
+        <div class="modal-header">
+          <h2>TOTEM DRAW</h2>
+          <div class="stat-pill token-pill">
+            <span>🪵</span>
+            <span>x<span id="slot-tokens-left">1</span></span>
+          </div>
+        </div>
+
+        <div class="slot-reels" aria-label="Totem Stones">
+          <div id="reel-0" class="slot-reel">🌿</div>
+          <div id="reel-1" class="slot-reel">🐎</div>
+          <div id="reel-2" class="slot-reel">🪙</div>
+        </div>
+
+        <div id="slot-prize-banner" class="rarity-tag hidden">SECOND WIND!</div>
+
+        <button class="btn btn-play" id="btn-slot-spin" type="button">
+          <span>DRAW!</span>
+        </button>
+        <button class="btn btn-subtle" id="btn-slot-skip" type="button">
+          <span>SKIP</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- VISUAL WARDROBE MODAL -->
+    <section id="wardrobe-modal" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-card modal-wide">
+        <div class="modal-header">
+          <h2>TRAIL GEAR</h2>
+          <div class="modal-header-actions">
+            <button class="icon-btn icon-btn-sm" id="btn-odds-info" type="button" title="Drop Rates" aria-label="Drop Rates">i</button>
+            <button class="icon-btn icon-btn-sm" id="btn-wardrobe-close" type="button" aria-label="Close">
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="#fff9ec" stroke-width="3.2" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+        </div>
+        <div id="odds-drawer" class="odds-drawer hidden">
+          Drop Rates: Common 60% · Rare 25% · Epic 12% · Mythic 3% · Epic Pity 10 · Mythic Pity 35
+        </div>
+        <div id="wardrobe-tabs" class="wardrobe-tabs" role="tablist" aria-label="Gear Slots"></div>
+        <div id="wardrobe-grid" class="wardrobe-grid"></div>
+      </div>
+    </section>
+
+    <!-- PACK REVEAL MODAL -->
+    <section id="gacha-modal" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-card modal-compact">
+        <div id="gacha-rarity" class="rarity-tag">RARE</div>
+        <div class="reveal-stage">
+          <canvas id="gacha-preview-canvas" width="112" height="112"></canvas>
+        </div>
+        <h2 id="gacha-title">WOVEN HAT</h2>
+        <div id="gacha-slot-tag" class="gacha-slot-tag">HEAD GEAR</div>
+        <div id="gacha-stars" class="star-row">★☆☆</div>
+        <div class="modal-btn-row">
+          <button class="btn btn-play" id="btn-gacha-equip" type="button">WEAR</button>
+          <button class="btn btn-subtle" id="btn-gacha-close" type="button">KEEP</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAUSE MODAL -->
+    <section id="pause-modal" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-card modal-compact">
+        <h2>PAUSED</h2>
+        <button class="btn btn-play" id="btn-resume" type="button">
+          <svg class="ic" viewBox="0 0 24 24"><polygon points="6,4 20,12 6,20" fill="#ffffff"/></svg>
+          <span>RIDE</span>
+        </button>
+        <button class="btn btn-subtle" id="btn-quit-hub" type="button">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9h-6v-6H9v6H3v-9z" fill="#ffffff"/></svg>
+          <span>CAMP</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- GAME OVER MODAL -->
+    <section id="gameover-modal" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-card modal-compact">
+        <div id="go-new-best" class="new-best-pill hidden">NEW BEST!</div>
+        <div id="go-score-big" class="go-score-big">0m</div>
+
+        <div class="go-pill-row">
+          <div class="stat-pill coin-pill">
+            <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffd129" stroke="#241508" stroke-width="2"/></svg>
+            <span id="go-coins-earned">+0</span>
+          </div>
+          <div class="stat-pill best-pill">
+            <svg class="ic" viewBox="0 0 24 24"><path d="M6 4h12v4a6 6 0 0 1-12 0V4zM10 14h4v4h3v2H7v-2h3v-4z" fill="#ffe047"/></svg>
+            <span id="go-best-val">0m</span>
+          </div>
+        </div>
+
+        <div id="go-missions-summary" class="missions-list go-missions"></div>
+
+        <button class="btn btn-revive hidden" id="btn-revive" type="button">
+          <span>🌿</span>
+          <span id="btn-revive-label">SECOND WIND</span>
+        </button>
+
+        <button class="btn btn-pack hidden" id="btn-post-offer" type="button">
+          <svg class="ic" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3" fill="#ffffff"/><polygon points="10,9 16,12 10,15" fill="#c96b20"/></svg>
+          <span id="btn-post-offer-label">2X</span>
+        </button>
+
+        <div class="modal-btn-row">
+          <button class="btn btn-subtle btn-square" id="btn-go-hub" type="button" aria-label="Camp">
+            <svg class="ic" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9h-6v-6H9v6H3v-9z" fill="#ffffff"/></svg>
+          </button>
+          <button class="btn btn-play" id="btn-restart" type="button">
+            <svg class="ic" viewBox="0 0 24 24"><path d="M17.65 6.35A8 8 0 1 0 19.73 14h-2.1A6 6 0 1 1 16.2 7.8L13 11h7V4l-2.35 2.35z" fill="#ffffff"/></svg>
+            <span>AGAIN</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="./ad-config.js?v=18"></script>
+  <script src="./platform-bridge.js?v=18"></script>
+  <script src="./audio-synth.js?v=18"></script>
+  <script src="./sprites-shared.js?v=18"></script>
+  <script src="./sprites-mounts.js?v=18"></script>
+  <script src="./sprites-riders.js?v=18"></script>
+  <script src="./sprites-world.js?v=18"></script>
+  <script src="./pixel-sprites.js?v=18"></script>
+  <script src="./biomes.js?v=18"></script>
+  <script src="./ui-modals.js?v=18"></script>
+  <script src="./game.js?v=18"></script>
+</body>
+</html>
