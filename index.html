@@ -4,11 +4,11 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Happy Llama</title>
-  <link rel="icon" type="image/png" sizes="32x32" href="./assets/icon-32x32.png?v=20" />
-  <link rel="icon" type="image/png" sizes="16x16" href="./assets/icon-16x16.png?v=20" />
-  <link rel="apple-touch-icon" sizes="192x192" href="./assets/icon-192x192.png?v=20" />
-  <link rel="stylesheet" href="./ui-theme.css?v=20" />
-  <link rel="stylesheet" href="./styles.css?v=20" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/icon-32x32.png?v=21" />
+  <link rel="icon" type="image/png" sizes="16x16" href="./assets/icon-16x16.png?v=21" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./assets/icon-192x192.png?v=21" />
+  <link rel="stylesheet" href="./ui-theme.css?v=21" />
+  <link rel="stylesheet" href="./styles.css?v=21" />
 </head>
 <body>
   <div id="app">
@@ -53,6 +53,25 @@
           <img class="game-logo-pixel" src="./assets/logo-pixel.png?v=20" alt="HAPPY LLAMA" draggable="false" />
         </h1>
         <div id="hub-first-subtitle" class="hub-first-subtitle hidden">Ride the wild trails. Outrun the beasts.</div>
+        <div id="tiktok-rider-bar" class="tiktok-rider-bar hidden" aria-label="TikTok Rider Profile">
+          <button id="btn-tiktok-login" class="btn-tiktok-login" type="button">
+            <svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M16.6 5.8c-.9-.9-1.4-2.1-1.5-3.3h-3v12.2a2.6 2.6 0 1 1-2.6-2.6c.3 0 .6.1.9.2V9.2a5.7 5.7 0 1 0 4.7 5.6V8.9a6.8 6.8 0 0 0 4 1.3V7.2c-1 0-1.9-.5-2.5-1.4z" fill="#25f4ee" transform="translate(-0.7,-0.4)"/>
+              <path d="M16.6 5.8c-.9-.9-1.4-2.1-1.5-3.3h-3v12.2a2.6 2.6 0 1 1-2.6-2.6c.3 0 .6.1.9.2V9.2a5.7 5.7 0 1 0 4.7 5.6V8.9a6.8 6.8 0 0 0 4 1.3V7.2c-1 0-1.9-.5-2.5-1.4z" fill="#fe2c55" transform="translate(0.7,0.4)"/>
+              <path d="M16.6 5.8c-.9-.9-1.4-2.1-1.5-3.3h-3v12.2a2.6 2.6 0 1 1-2.6-2.6c.3 0 .6.1.9.2V9.2a5.7 5.7 0 1 0 4.7 5.6V8.9a6.8 6.8 0 0 0 4 1.3V7.2c-1 0-1.9-.5-2.5-1.4z" fill="#ffffff"/>
+            </svg>
+            <span>Sign in with TikTok</span>
+          </button>
+          <div id="tiktok-rider-card" class="tiktok-rider-card hidden">
+            <img id="tiktok-rider-avatar" class="tiktok-avatar hidden" alt="TikTok Avatar" referrerpolicy="no-referrer" />
+            <span id="tiktok-rider-fallback" class="tiktok-avatar-fallback hidden">R</span>
+            <div class="tiktok-rider-meta">
+              <span class="tiktok-rider-tag">TIKTOK RIDER</span>
+              <span id="tiktok-rider-name" class="tiktok-rider-name">Rider</span>
+            </div>
+            <button id="btn-tiktok-signout" class="btn-tiktok-signout" type="button">Sign out</button>
+          </div>
+        </div>
         <div id="hub-missions-card" class="missions-card" aria-label="Active Trail Hunts">
           <div class="missions-header">
             <div class="missions-header-left">
@@ -107,6 +126,14 @@
             <span class="btn-count-chip" id="wardrobe-count">0</span>
           </button>
         </div>
+
+        <nav id="web-legal-links" class="web-legal-links hidden" aria-label="Legal and Site Info">
+          <span id="web-host-badge" class="web-host-badge"></span>
+          <span class="web-legal-sep">&middot;</span>
+          <a href="./privacy-policy.html" target="_blank" rel="noopener">Privacy Policy</a>
+          <span class="web-legal-sep">&middot;</span>
+          <a href="./terms-of-service.html" target="_blank" rel="noopener">Terms of Service</a>
+        </nav>
       </div>
     </section>
 
@@ -440,17 +467,18 @@
     <div id="social-toast" class="social-toast hidden" aria-live="polite"></div>
   </div>
 
-  <script src="./ad-config.js?v=20"></script>
-  <script src="./platform-bridge.js?v=20"></script>
-  <script src="./audio-synth.js?v=20"></script>
-  <script src="./sprites-shared.js?v=20"></script>
-  <script src="./sprites-mounts.js?v=20"></script>
-  <script src="./sprites-riders.js?v=20"></script>
-  <script src="./sprites-world.js?v=20"></script>
-  <script src="./pixel-sprites.js?v=20"></script>
-  <script src="./biomes.js?v=20"></script>
-  <script src="./ui-icons.js?v=20"></script>
-  <script src="./ui-modals.js?v=20"></script>
-  <script src="./game.js?v=20"></script>
+  <script src="./ad-config.js?v=21"></script>
+  <script src="./platform-bridge.js?v=21"></script>
+  <script src="./tiktok-auth.js?v=21"></script>
+  <script src="./audio-synth.js?v=21"></script>
+  <script src="./sprites-shared.js?v=21"></script>
+  <script src="./sprites-mounts.js?v=21"></script>
+  <script src="./sprites-riders.js?v=21"></script>
+  <script src="./sprites-world.js?v=21"></script>
+  <script src="./pixel-sprites.js?v=21"></script>
+  <script src="./biomes.js?v=21"></script>
+  <script src="./ui-icons.js?v=21"></script>
+  <script src="./ui-modals.js?v=21"></script>
+  <script src="./game.js?v=21"></script>
 </body>
 </html>

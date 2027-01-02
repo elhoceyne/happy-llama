@@ -1612,3 +1612,161 @@
     gap: 8px;
   }
 }
+
+/* ==========================================================================
+   STANDALONE WEB TIKTOK RIDER PROFILE BADGE & LEGAL FOOTER LINKS
+   ========================================================================== */
+
+.tiktok-rider-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(376px, 96%);
+  margin: 2px auto 0;
+  pointer-events: auto;
+}
+
+.btn-tiktok-login {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  border: 3px solid var(--ink-hard);
+  background: linear-gradient(180deg, #242126 0%, #0f0d12 100%);
+  box-shadow: 0 4px 0 var(--ink-hard), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 400;
+  letter-spacing: 0.6px;
+  text-shadow: 0 2px 0 #000000;
+  cursor: pointer;
+  transition: transform 0.08s ease, filter 0.12s ease;
+}
+
+.btn-tiktok-login:hover {
+  filter: brightness(1.12);
+}
+
+.btn-tiktok-login:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--ink-hard);
+}
+
+.tiktok-rider-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  padding: 6px 12px 6px 8px;
+  border-radius: 999px;
+  border: 3px solid var(--rim-bone);
+  background: linear-gradient(180deg, rgba(36, 22, 16, 0.94), rgba(20, 12, 9, 0.96));
+  box-shadow: 0 4px 0 var(--ink-hard), inset 0 1px 0 rgba(255, 240, 210, 0.16);
+}
+
+.tiktok-avatar,
+.tiktok-avatar-fallback {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 2.5px solid #25f4ee;
+  box-shadow: 0 0 0 2px var(--ink-hard);
+  flex-shrink: 0;
+  object-fit: cover;
+}
+
+.tiktok-avatar-fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #25f4ee, #fe2c55);
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-size: 18px;
+  text-shadow: 0 1px 2px #000000;
+}
+
+.tiktok-rider-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  line-height: 1.1;
+}
+
+.tiktok-rider-tag {
+  font-family: var(--font-display);
+  font-size: 10.5px;
+  letter-spacing: 0.9px;
+  color: #25f4ee;
+  text-shadow: 0 1px 0 var(--ink-hard);
+}
+
+.tiktok-rider-name {
+  font-family: var(--font-display);
+  font-size: 16px;
+  color: var(--gold-bright);
+  text-shadow: 0 2px 0 var(--ink-hard);
+  max-width: 170px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.btn-tiktok-signout {
+  margin-left: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 2px solid var(--ink-hard);
+  background: rgba(255, 240, 210, 0.14);
+  color: var(--text-cream);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-tiktok-signout:hover {
+  background: rgba(255, 240, 210, 0.24);
+}
+
+.web-legal-links {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(20, 12, 9, 0.84);
+  border: 2px solid rgba(243, 227, 198, 0.3);
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-cream);
+  pointer-events: auto;
+}
+
+.web-legal-links a {
+  color: var(--gold-bright);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.web-legal-links a:hover {
+  color: #ffffff;
+}
+
+.web-host-badge {
+  color: #9ef7b0;
+  font-weight: 700;
+}
+
+.web-legal-sep {
+  opacity: 0.55;
+}
