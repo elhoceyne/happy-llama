@@ -1,0 +1,41 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ${PROJECT_NAME:-happy-llama}-web
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: ${PORT:-3000}
+      FRONTEND_DOMAIN: ${FRONTEND_DOMAIN:-}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-}
+      TIKTOK_ACTIVE_ENV: ${TIKTOK_ACTIVE_ENV:-sandbox}
+      TIKTOK_PROD_CLIENT_KEY: ${TIKTOK_PROD_CLIENT_KEY:-aw5gi7wth70gor0e}
+      TIKTOK_PROD_CLIENT_SECRET: ${TIKTOK_PROD_CLIENT_SECRET:-}
+      TIKTOK_SANDBOX_CLIENT_KEY: ${TIKTOK_SANDBOX_CLIENT_KEY:-sbawynx1fbpg7d198m}
+      TIKTOK_SANDBOX_CLIENT_SECRET: ${TIKTOK_SANDBOX_CLIENT_SECRET:-}
+    ports:
+      - "${PORT:-3000}"
+    networks:
+      - default
+      - dokploy-network
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:' + (process.env.PORT || 3000) + '/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=dokploy-network"
+      - "traefik.http.routers.${PROJECT_NAME:-happy-llama}-web.rule=Host(`${FRONTEND_DOMAIN}`)"
+      - "traefik.http.routers.${PROJECT_NAME:-happy-llama}-web.entrypoints=websecure"
+      - "traefik.http.routers.${PROJECT_NAME:-happy-llama}-web.tls=true"
+      - "traefik.http.routers.${PROJECT_NAME:-happy-llama}-web.tls.certResolver=letsencrypt"
+      - "traefik.http.routers.${PROJECT_NAME:-happy-llama}-web.service=${PROJECT_NAME:-happy-llama}-web"
+      - "traefik.http.services.${PROJECT_NAME:-happy-llama}-web.loadbalancer.server.port=${PORT:-3000}"
+
+networks:
+  dokploy-network:
+    external: true

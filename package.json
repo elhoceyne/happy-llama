@@ -1,5 +1,14 @@
 {
   "name": "happy-llama-web",
+  "version": "1.21.0",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "description": "Happy Llama 16-bit pixel-art wilderness runner web host + TikTok Login Kit v2 OAuth backend for Dokploy Docker Compose.",
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node --watch server.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
 }
