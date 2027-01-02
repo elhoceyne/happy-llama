@@ -4,90 +4,105 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Happy Llama</title>
-  <link rel="icon" type="image/png" sizes="32x32" href="./assets/icon-32x32.png?v=19" />
-  <link rel="icon" type="image/png" sizes="16x16" href="./assets/icon-16x16.png?v=19" />
-  <link rel="apple-touch-icon" sizes="192x192" href="./assets/icon-192x192.png?v=19" />
-  <link rel="stylesheet" href="./ui-theme.css?v=19" />
-  <link rel="stylesheet" href="./styles.css?v=19" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/icon-32x32.png?v=20" />
+  <link rel="icon" type="image/png" sizes="16x16" href="./assets/icon-16x16.png?v=20" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./assets/icon-192x192.png?v=20" />
+  <link rel="stylesheet" href="./ui-theme.css?v=20" />
+  <link rel="stylesheet" href="./styles.css?v=20" />
 </head>
 <body>
   <div id="app">
     <canvas id="game-canvas" aria-label="Happy Llama Game"></canvas>
 
-    <!-- HUB OVERLAY (Natural Wilderness Mounted UI + 3-Hunt Rank Card) -->
+    <!-- HUB OVERLAY (Natural Wilderness Mounted UI + Focused Trail Contract) -->
     <section id="hub-screen" class="overlay">
       <header class="top-bar">
         <div class="top-stats">
           <div class="stat-pill coin-pill">
-            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ffd129" stroke="#241508" stroke-width="2"/><polygon points="12,5 14,10 19,10 15,13 16.5,18 12,15 7.5,18 9,13 5,10 10,10" fill="#fff7b2"/></svg>
+            <svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#d98a1c" stroke="#181014" stroke-width="2"/><circle cx="12" cy="11.4" r="7.4" fill="#ffe04d" stroke="#a65f0e" stroke-width="1.2"/><polygon points="12,6.2 13.5,9.8 17.3,10.1 14.3,12.5 15.2,16.2 12,14.2 8.8,16.2 9.7,12.5 6.7,10.1 10.5,9.8" fill="#fff7bf" stroke="#a65f0e" stroke-width="0.9" stroke-linejoin="round"/></svg>
             <span id="hub-coins">0</span>
           </div>
           <div class="stat-pill best-pill">
-            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v4a6 6 0 0 1-12 0V4zm-3 1h3v4H4a2 2 0 0 1-1-4zm18 0h-3v4h2a2 2 0 0 0 1-4zM10 14h4v4h3v2H7v-2h3v-4z" fill="#ffe047" stroke="#241508" stroke-width="1.4"/></svg>
+            <svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4h11v4.8a5.5 5.5 0 0 1-11 0V4z" fill="#ffe04d" stroke="#181014" stroke-width="1.8" stroke-linejoin="round"/><path d="M6.5 5.5H3.5a2 2 0 0 0 0 4h3M17.5 5.5h3a2 2 0 0 1 0 4h-3" fill="none" stroke="#d98a1c" stroke-width="2" stroke-linecap="round"/><path d="M10 14h4v3.5h3.5V20h-11v-2.5H10V14z" fill="#d98a1c" stroke="#181014" stroke-width="1.8" stroke-linejoin="round"/></svg>
             <span id="hub-best">0m</span>
           </div>
           <button class="stat-pill heart-pill" id="hub-hearts-pill" type="button" title="Craft Second-Wind Herb (12 Coins)" aria-label="Second-Wind Herbs">
-            <span>🌿</span>
+            <svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V11" stroke="#2d6e39" stroke-width="2.2" stroke-linecap="round"/><path d="M12 14C6.5 14 4 9.5 5 5.2c4.3-.8 8 2.2 7 8.8z" fill="#40c965" stroke="#181014" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 12.5c5.2 0 7.8-4.2 7-8.2-4.2-.8-7.6 2-7 8.2z" fill="#9ef7b0" stroke="#181014" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.5 16.5h5" stroke="#d98a1c" stroke-width="2.2" stroke-linecap="round"/></svg>
             <span id="hub-hearts">1</span>
             <span class="heart-plus hidden" id="hub-heart-plus">+</span>
           </button>
         </div>
         <div class="top-actions">
           <button class="icon-btn" id="btn-invite" type="button" title="Invite Friends" aria-label="Invite Friends">
-            <span>🤝</span>
+            <svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20V4.5" stroke="#f3e3c6" stroke-width="2.2" stroke-linecap="round"/><polygon points="7,4.5 19.5,8.2 7,12" fill="#ffe04d" stroke="#181014" stroke-width="1.7" stroke-linejoin="round"/><path d="M10.5 7.2l3 1-3 1z" fill="#c92a42"/></svg>
             <span class="micro-tag">INVITE</span>
           </button>
           <button class="icon-btn" id="btn-biome" type="button" title="Switch Trail" aria-label="Switch Trail">
-            <svg class="ic" viewBox="0 0 24 24"><path d="M3 19L10 6l4 7 3-4 4 10H3z" fill="#7dff7a" stroke="#181024" stroke-width="2" stroke-linejoin="round"/></svg>
+            <svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 19.5L9.5 6.5l4.2 6.8 2.8-4.1 5 10.3H2.5z" fill="#40c965" stroke="#181014" stroke-width="1.8" stroke-linejoin="round"/><path d="M7.3 10.5L9.5 6.5l2.1 3.4-1.4.8-1.4-.9-1.5.7z" fill="#fff9ec"/></svg>
             <span id="hub-world-badge" class="micro-tag">ANDES</span>
           </button>
           <button class="icon-btn" id="btn-mute" type="button" title="Sound" aria-label="Toggle Sound">
-            <svg id="ic-sound-on" class="ic" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z" fill="#ffffff"/></svg>
-            <svg id="ic-sound-off" class="ic hidden" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4zm12 0l5 6m0-6l-5 6" fill="#ffffff" stroke="#ff425e" stroke-width="2.4" stroke-linecap="round"/></svg>
+            <svg id="ic-sound-on" class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="#fff9ec" stroke="#181014" stroke-width="1.6" stroke-linejoin="round"/><path d="M16 8.5a4.8 4.8 0 0 1 0 7M18.6 6a8.2 8.2 0 0 1 0 12" fill="none" stroke="#ffe04d" stroke-width="2" stroke-linecap="round"/></svg>
+            <svg id="ic-sound-off" class="ic hidden" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="#d8c0a0" stroke="#181014" stroke-width="1.6" stroke-linejoin="round"/><path d="M15.8 9l5.2 6m0-6l-5.2 6" fill="none" stroke="#e6455a" stroke-width="2.4" stroke-linecap="round"/></svg>
           </button>
         </div>
       </header>
 
       <div class="hub-hero">
         <h1 class="game-title">
-          <img class="game-logo-pixel" src="./assets/logo-pixel.png?v=19" alt="HAPPY LLAMA" draggable="false" />
+          <img class="game-logo-pixel" src="./assets/logo-pixel.png?v=20" alt="HAPPY LLAMA" draggable="false" />
         </h1>
+        <div id="hub-first-subtitle" class="hub-first-subtitle hidden">Ride the wild trails. Outrun the beasts.</div>
         <div id="hub-missions-card" class="missions-card" aria-label="Active Trail Hunts">
           <div class="missions-header">
-            <span class="rank-badge">★ LV.<span id="hub-rank">1</span></span>
-            <div id="hub-rank-stars" class="rank-stars" aria-label="Rank Progress">
-              <span class="star-dot"></span><span class="star-dot"></span><span class="star-dot"></span>
+            <div class="missions-header-left">
+              <span class="rank-badge">
+                <svg class="ic ic-xs" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,2.6 14.9,8.4 21.3,9.3 16.6,13.8 17.8,20.2 12,17.1 6.2,20.2 7.4,13.8 2.7,9.3 9.1,8.4" fill="#ffe04d" stroke="#181014" stroke-width="1.8" stroke-linejoin="round"/></svg>
+                <span>LV.<span id="hub-rank">1</span></span>
+              </span>
+              <div id="hub-rank-stars" class="rank-stars" aria-label="Rank Progress"></div>
             </div>
+            <div class="missions-header-right">
+              <span id="hub-streak-pill" class="streak-chip" title="Daily Trail Streak">
+                <svg class="ic ic-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.5 2.6c1.2 3.2 4.8 4.8 4.8 9.2a5.5 5.5 0 0 1-11 0c0-2.6 1.5-4.7 2.8-6.1.1 1.6 1 2.5 1.8 2.7-.6-2.4.4-4.5 1.6-5.8z" fill="#eb8a24" stroke="#181014" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10.2c1.2 1.4 2.3 2.5 2.3 4.2a2.5 2.5 0 0 1-5 0c0-1.3.9-2.5 2.7-4.2z" fill="#ffe04d"/></svg>
+                <span id="hub-streak-text">DAY 1</span>
+              </span>
+              <button id="btn-missions-toggle" class="missions-toggle-btn" type="button" aria-expanded="false">ALL 3</button>
+            </div>
+          </div>
+          <div id="hub-daily-bounty" class="daily-bounty-chip hidden">
+            <svg class="ic ic-xs" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#d98a1c" stroke="#181014" stroke-width="2"/><circle cx="12" cy="11.4" r="7.4" fill="#ffe04d" stroke="#a65f0e" stroke-width="1.2"/></svg>
+            <span>FIRST HUNT: +3 GOLD</span>
           </div>
           <div id="hub-missions-list" class="missions-list"></div>
         </div>
       </div>
 
       <div class="hub-footer">
-        <div id="hub-stamp-dots" class="stamp-dots" aria-label="Bonus Stamp Progress">
+        <div id="hub-stamp-dots" class="stamp-dots hidden" aria-label="Bonus Stamp Progress">
           <span class="dot"></span><span class="dot"></span><span class="dot"></span>
         </div>
 
         <button class="btn btn-play" id="btn-play" type="button">
-          <svg class="ic ic-lg" viewBox="0 0 24 24"><polygon points="6,4 20,12 6,20" fill="#ffffff"/></svg>
+          <svg class="ic ic-lg" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6.5,4 20.5,12 6.5,20" fill="#fff9ec" stroke="#181014" stroke-width="1.8" stroke-linejoin="round"/></svg>
           <span>RIDE</span>
         </button>
 
         <div class="hub-actions">
           <button class="btn btn-stables" id="btn-stables" type="button">
             <span class="badge-dot hidden" id="badge-stables">!</span>
-            <span>🐎</span>
+            <svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 15.5c1-3.2 3.2-4.5 6.5-4.8l3.5-4.2 1.2-2.7 1.8 2.2 2.4.8-1 2.2-2.5.4-1.6 3.8 2.2 6.8h-2.5l-1.7-4.5H9.5L7.6 20H5.2l1.2-4.5H4.5z" fill="#f3e3c6" stroke="#181014" stroke-width="1.7" stroke-linejoin="round"/><circle cx="16.5" cy="7.6" r="1" fill="#181014"/></svg>
             <span>RIDERS</span>
           </button>
 
           <button class="btn btn-store" id="btn-store" type="button">
             <span class="badge-dot hidden" id="badge-store">!</span>
-            <span>⛺</span>
+            <svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5L5.2 4.5h13.6L21 10.5H3z" fill="#d9483b" stroke="#181014" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.5 4.5v6M15.5 4.5v6" stroke="#f3e3c6" stroke-width="2"/><rect x="4.5" y="10.5" width="15" height="9.5" rx="1.2" fill="#7a4829" stroke="#181014" stroke-width="1.8"/><path d="M9.5 20v-6.2a2.5 2.5 0 0 1 5 0V20" fill="#2e180f" stroke="#181014" stroke-width="1.5"/></svg>
             <span>STORE</span>
           </button>
 
           <button class="btn btn-wardrobe" id="btn-wardrobe" type="button">
-            <span>🎒</span>
+            <svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="7.5" width="15" height="13" rx="2.6" fill="#8c5328" stroke="#181014" stroke-width="1.8"/><path d="M8.5 7.5V5.6a3.5 3.5 0 0 1 7 0v1.9" fill="none" stroke="#f3e3c6" stroke-width="2" stroke-linecap="round"/><path d="M4.5 12.8h15" stroke="#181014" stroke-width="1.8"/><rect x="10.2" y="11" width="3.6" height="4" rx="0.8" fill="#ffe04d" stroke="#181014" stroke-width="1.4"/></svg>
             <span>GEAR</span>
             <span class="btn-count-chip" id="wardrobe-count">0</span>
           </button>
@@ -99,40 +114,53 @@
     <section id="hud-screen" class="overlay hidden">
       <div class="hud-top">
         <button class="icon-btn" id="btn-pause" type="button" aria-label="Pause">
-          <svg class="ic" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1" fill="#ffffff"/><rect x="14" y="5" width="4" height="14" rx="1" fill="#ffffff"/></svg>
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="4.5" width="4.8" height="15" rx="1.4" fill="#fff9ec" stroke="#181014" stroke-width="1.8"/><rect x="13.7" y="4.5" width="4.8" height="15" rx="1.4" fill="#fff9ec" stroke="#181014" stroke-width="1.8"/></svg>
         </button>
 
         <div class="score-block">
           <div id="hud-score" class="score-main">0m</div>
+          <div id="hud-milestone" class="hud-milestone hidden" aria-live="polite">
+            <span id="hud-milestone-icon" class="milestone-ic"></span>
+            <span id="hud-milestone-text"></span>
+          </div>
           <div id="boss-hud" class="boss-hud hidden" aria-label="Wild Boss Health">
-            <span id="boss-name" class="boss-name">🦅 GREAT CONDOR</span>
+            <div class="boss-title-row">
+              <span id="boss-icon" class="boss-ic"></span>
+              <span id="boss-name" class="boss-name">GREAT CONDOR</span>
+            </div>
             <div class="boss-hp-track"><div id="boss-hp-fill" class="boss-hp-fill"></div></div>
           </div>
-          <div id="hud-fever" class="fever-badge hidden">x2</div>
+          <div id="hud-fever" class="fever-badge hidden">
+            <span id="hud-fever-icon" class="fever-ic"></span>
+            <span id="hud-fever-text">x2</span>
+          </div>
+          <div id="mission-toast" class="mission-toast hidden" aria-live="polite">
+            <svg class="ic ic-xs" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,2.6 14.9,8.4 21.3,9.3 16.6,13.8 17.8,20.2 12,17.1 6.2,20.2 7.4,13.8 2.7,9.3 9.1,8.4" fill="#ffe04d" stroke="#181014" stroke-width="1.8" stroke-linejoin="round"/></svg>
+            <span id="mission-toast-text">HUNT DONE! +2 GOLD</span>
+          </div>
         </div>
 
         <div class="hud-right-pills">
           <div id="hud-tokens-pill" class="stat-pill token-pill hidden" aria-label="Totem Charms">
-            <span>🪵</span>
+            <svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2.5" fill="#8c5838" stroke="#181014" stroke-width="1.8"/><path d="M8 7h8M8 12h8M8 17h8" stroke="#3f2619" stroke-width="1.6" stroke-linecap="round"/><circle cx="10" cy="9.5" r="1.3" fill="#ffe04d"/><circle cx="14" cy="9.5" r="1.3" fill="#ffe04d"/></svg>
             <span id="hud-tokens">0</span>
           </div>
           <div class="stat-pill coin-pill">
-            <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffd129" stroke="#241508" stroke-width="2"/></svg>
+            <svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#d98a1c" stroke="#181014" stroke-width="2"/><circle cx="12" cy="11.4" r="7.4" fill="#ffe04d" stroke="#a65f0e" stroke-width="1.2"/></svg>
             <span id="hud-coins">0</span>
           </div>
         </div>
       </div>
 
-      <!-- Live Mid-Run Hunt Completion Toast -->
-      <div id="mission-toast" class="mission-toast hidden" aria-live="polite">
-        <span>★</span>
-        <span id="mission-toast-text">HUNT DONE! +2 🪙</span>
-      </div>
-
-      <!-- Ephemeral 2-second visual hint on first run only -->
+      <!-- Ephemeral visual hint on first run only -->
       <div id="tap-hint" class="tap-hint hidden" aria-hidden="true">
-        <svg class="ic ic-lg" viewBox="0 0 24 24"><path d="M12 4l-6 7h4v9h4v-9h4z" fill="#ffe047" stroke="#181024" stroke-width="2"/></svg>
-        <span>TAP JUMP · HOLD ⬇️ DUCK</span>
+        <svg class="ic ic-lg" viewBox="0 0 24 24"><path d="M12 4l-6 7h4v9h4v-9h4z" fill="#ffe04d" stroke="#181014" stroke-width="2" stroke-linejoin="round"/></svg>
+        <span class="tap-hint-line">
+          <span>TAP JUMP</span>
+          <span class="tap-hint-sep">&middot;</span>
+          <svg class="ic ic-xs" viewBox="0 0 24 24"><path d="M12 4v10" stroke="#9ef7b0" stroke-width="2.8" stroke-linecap="round"/><polygon points="5.5,12 18.5,12 12,20" fill="#9ef7b0" stroke="#181014" stroke-width="1.8" stroke-linejoin="round"/></svg>
+          <span>HOLD DUCK</span>
+        </span>
       </div>
 
       <div class="hud-bottom">
@@ -142,14 +170,19 @@
           </div>
           <div class="hud-bottom-actions">
             <button class="btn btn-duck" id="btn-duck" type="button" title="Duck (S / Down)">
-              <span>⬇️ DUCK</span>
+              <svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10" stroke="#181014" stroke-width="5.2" stroke-linecap="round"/><path d="M12 4v10" stroke="#9ef7b0" stroke-width="2.8" stroke-linecap="round"/><polygon points="5.5,12 18.5,12 12,20" fill="#9ef7b0" stroke="#181014" stroke-width="1.8" stroke-linejoin="round"/></svg>
+              <span>DUCK</span>
             </button>
             <button class="btn btn-throw" id="btn-throw" type="button" title="Throw Weapon (D / F)">
               <span id="throw-cd-fill" class="throw-cd-fill"></span>
-              <span class="throw-fg">🎯 <span id="btn-throw-label">SPEAR</span></span>
+              <span class="throw-fg">
+                <span id="btn-throw-icon" class="throw-ic"></span>
+                <span id="btn-throw-label">SPEAR</span>
+              </span>
             </button>
-            <button class="btn btn-boost" id="btn-boost" type="button" disabled>
-              <span>🐎 SPRINT</span>
+            <button class="btn btn-boost hidden" id="btn-boost" type="button" disabled>
+              <svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5h11.5a2.6 2.6 0 1 0-2-4.2" fill="none" stroke="#ffe04d" stroke-width="2.4" stroke-linecap="round"/><path d="M2.5 13h15a2.8 2.8 0 1 1-2.2 4.5" fill="none" stroke="#9ef7b0" stroke-width="2.4" stroke-linecap="round"/><path d="M5.5 17.5h6.5" fill="none" stroke="#f3e3c6" stroke-width="2.2" stroke-linecap="round"/></svg>
+              <span>STAMPEDE!</span>
             </button>
           </div>
         </div>
@@ -162,7 +195,9 @@
         <div class="modal-header">
           <h2>TRAIL STORE</h2>
           <div class="modal-header-actions">
-            <button class="icon-btn icon-btn-sm" id="btn-store-odds" type="button" title="Drop Rates" aria-label="Drop Rates">i</button>
+            <button class="icon-btn icon-btn-sm" id="btn-store-odds" type="button" title="Drop Rates" aria-label="Drop Rates">
+              <svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="3" fill="#e8d4b0" stroke="#181014" stroke-width="1.8"/><circle cx="12" cy="9.5" r="1.4" fill="#181014"/><path d="M12 12.5v4.6" stroke="#181014" stroke-width="2.4" stroke-linecap="round"/></svg>
+            </button>
             <button class="icon-btn icon-btn-sm" id="btn-store-close" type="button" aria-label="Close">
               <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="#fff9ec" stroke-width="3.2" stroke-linecap="round"/></svg>
             </button>
@@ -171,17 +206,17 @@
 
         <div class="modal-balance-bar">
           <div class="stat-pill coin-pill">
-            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ffd129" stroke="#241508" stroke-width="2"/><polygon points="12,5 14,10 19,10 15,13 16.5,18 12,15 7.5,18 9,13 5,10 10,10" fill="#fff7b2"/></svg>
+            <svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#d98a1c" stroke="#181014" stroke-width="2"/><circle cx="12" cy="11.4" r="7.4" fill="#ffe04d" stroke="#a65f0e" stroke-width="1.2"/></svg>
             <span id="store-coins">0</span>
           </div>
           <div class="stat-pill heart-pill">
-            <span>🌿</span>
+            <svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V11" stroke="#2d6e39" stroke-width="2.2" stroke-linecap="round"/><path d="M12 14C6.5 14 4 9.5 5 5.2c4.3-.8 8 2.2 7 8.8z" fill="#40c965" stroke="#181014" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 12.5c5.2 0 7.8-4.2 7-8.2-4.2-.8-7.6 2-7 8.2z" fill="#9ef7b0" stroke="#181014" stroke-width="1.8" stroke-linejoin="round"/></svg>
             <span id="store-herbs">1</span>
           </div>
         </div>
 
         <div id="store-odds-drawer" class="odds-drawer hidden">
-          Drop Rates: Common 60% · Rare 25% · Epic 12% · Mythic 3% · Pity <span id="pity-inline">0/10 · 0/35</span>
+          Drop Rates: Common 60% &middot; Rare 25% &middot; Epic 12% &middot; Mythic 3% &middot; Pity <span id="pity-inline">0/10 &middot; 0/35</span>
         </div>
 
         <div class="store-list">
@@ -211,7 +246,7 @@
             <button class="btn btn-pack store-card-cta" id="btn-pack" type="button">
               <span class="badge-dot hidden" id="badge-pack">!</span>
               <span id="btn-pack-label">OPEN PACK 15</span>
-              <svg class="ic ic-coin-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ffd129" stroke="#241508" stroke-width="2"/><polygon points="12,5 14,10 19,10 15,13 16.5,18 12,15 7.5,18 9,13 5,10 10,10" fill="#fff7b2"/></svg>
+              <svg class="ic ic-coin-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#d98a1c" stroke="#181014" stroke-width="2"/><circle cx="12" cy="11.4" r="7.4" fill="#ffe04d" stroke="#a65f0e" stroke-width="1.2"/></svg>
             </button>
           </div>
 
@@ -223,12 +258,13 @@
               <div class="store-card-info">
                 <div class="store-card-title">SECOND-WIND HERB</div>
                 <div class="store-card-desc">Revive mid-run with a golden sunbeam!</div>
-                <div class="store-card-hint" id="store-herb-hint">Owned: 1 · Auto-offered on tumble!</div>
+                <div class="store-card-hint" id="store-herb-hint">Owned: 1 &middot; Auto-offered on tumble!</div>
               </div>
             </div>
             <button class="btn btn-herb store-card-cta" id="btn-buy-herb" type="button">
-              <span>🌿 CRAFT HERB 12</span>
-              <svg class="ic ic-coin-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ffd129" stroke="#241508" stroke-width="2"/><polygon points="12,5 14,10 19,10 15,13 16.5,18 12,15 7.5,18 9,13 5,10 10,10" fill="#fff7b2"/></svg>
+              <svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V11" stroke="#2d6e39" stroke-width="2.2" stroke-linecap="round"/><path d="M12 14C6.5 14 4 9.5 5 5.2c4.3-.8 8 2.2 7 8.8z" fill="#40c965" stroke="#181014" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 12.5c5.2 0 7.8-4.2 7-8.2-4.2-.8-7.6 2-7 8.2z" fill="#9ef7b0" stroke="#181014" stroke-width="1.8" stroke-linejoin="round"/></svg>
+              <span>CRAFT HERB 12</span>
+              <svg class="ic ic-coin-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#d98a1c" stroke="#181014" stroke-width="2"/><circle cx="12" cy="11.4" r="7.4" fill="#ffe04d" stroke="#a65f0e" stroke-width="1.2"/></svg>
             </button>
           </div>
 
@@ -243,21 +279,22 @@
               </div>
             </div>
             <button class="btn btn-daily store-card-cta" id="btn-daily" type="button">
-              <span>🎁 CLAIM FREE</span>
+              <svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="9.5" width="16" height="11" rx="2" fill="#8c5328" stroke="#181014" stroke-width="1.8"/><rect x="3" y="6.5" width="18" height="3.8" rx="1.2" fill="#b36d36" stroke="#181014" stroke-width="1.8"/><rect x="10.2" y="6.5" width="3.6" height="14" fill="#c92a42" stroke="#181014" stroke-width="1.4"/><circle cx="12" cy="13.5" r="2.1" fill="#ffe04d" stroke="#181014" stroke-width="1.2"/></svg>
+              <span>CLAIM FREE</span>
             </button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- RIDERS & MOUNTS STABLES MODAL (Boss-Gated + Hard-Earned Coin Unlocks!) -->
+    <!-- RIDERS & MOUNTS STABLES MODAL -->
     <section id="stables-modal" class="modal hidden" role="dialog" aria-modal="true">
       <div class="modal-card modal-wide">
         <div class="modal-header">
           <h2>RIDERS &amp; MOUNTS</h2>
           <div class="modal-header-actions">
             <div class="stat-pill coin-pill">
-              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ffd129" stroke="#241508" stroke-width="2"/><polygon points="12,5 14,10 19,10 15,13 16.5,18 12,15 7.5,18 9,13 5,10 10,10" fill="#fff7b2"/></svg>
+              <svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#d98a1c" stroke="#181014" stroke-width="2"/><circle cx="12" cy="11.4" r="7.4" fill="#ffe04d" stroke="#a65f0e" stroke-width="1.2"/></svg>
               <span id="stables-coins">0</span>
             </div>
             <button class="icon-btn icon-btn-sm" id="btn-stables-close" type="button" aria-label="Close">
@@ -275,16 +312,18 @@
         <div class="modal-header">
           <h2>TOTEM DRAW</h2>
           <div class="stat-pill token-pill">
-            <span>🪵</span>
+            <svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2.5" fill="#8c5838" stroke="#181014" stroke-width="1.8"/><path d="M8 7h8M8 12h8M8 17h8" stroke="#3f2619" stroke-width="1.6" stroke-linecap="round"/><circle cx="10" cy="9.5" r="1.3" fill="#ffe04d"/><circle cx="14" cy="9.5" r="1.3" fill="#ffe04d"/></svg>
             <span>x<span id="slot-tokens-left">1</span></span>
           </div>
         </div>
 
         <div class="slot-reels" aria-label="Totem Stones">
-          <div id="reel-0" class="slot-reel">🌿</div>
-          <div id="reel-1" class="slot-reel">🐎</div>
-          <div id="reel-2" class="slot-reel">🪙</div>
+          <div class="slot-reel" id="reel-wrap-0"><canvas id="reel-0" class="slot-reel-canvas" width="56" height="56"></canvas></div>
+          <div class="slot-reel" id="reel-wrap-1"><canvas id="reel-1" class="slot-reel-canvas" width="56" height="56"></canvas></div>
+          <div class="slot-reel" id="reel-wrap-2"><canvas id="reel-2" class="slot-reel-canvas" width="56" height="56"></canvas></div>
         </div>
+
+        <div class="slot-prize-key">Herb = Revive &middot; Mount = +15m &middot; Coin = +3G &middot; Wind = Sprint</div>
 
         <div id="slot-prize-banner" class="rarity-tag hidden">SECOND WIND!</div>
 
@@ -303,14 +342,16 @@
         <div class="modal-header">
           <h2>TRAIL GEAR</h2>
           <div class="modal-header-actions">
-            <button class="icon-btn icon-btn-sm" id="btn-odds-info" type="button" title="Drop Rates" aria-label="Drop Rates">i</button>
+            <button class="icon-btn icon-btn-sm" id="btn-odds-info" type="button" title="Drop Rates" aria-label="Drop Rates">
+              <svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="3" fill="#e8d4b0" stroke="#181014" stroke-width="1.8"/><circle cx="12" cy="9.5" r="1.4" fill="#181014"/><path d="M12 12.5v4.6" stroke="#181014" stroke-width="2.4" stroke-linecap="round"/></svg>
+            </button>
             <button class="icon-btn icon-btn-sm" id="btn-wardrobe-close" type="button" aria-label="Close">
               <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="#fff9ec" stroke-width="3.2" stroke-linecap="round"/></svg>
             </button>
           </div>
         </div>
         <div id="odds-drawer" class="odds-drawer hidden">
-          Drop Rates: Common 60% · Rare 25% · Epic 12% · Mythic 3% · Epic Pity 10 · Mythic Pity 35
+          Drop Rates: Common 60% &middot; Rare 25% &middot; Epic 12% &middot; Mythic 3% &middot; Epic Pity 10 &middot; Mythic Pity 35
         </div>
         <div id="wardrobe-tabs" class="wardrobe-tabs" role="tablist" aria-label="Gear Slots"></div>
         <div id="wardrobe-grid" class="wardrobe-grid"></div>
@@ -326,7 +367,7 @@
         </div>
         <h2 id="gacha-title">WOVEN HAT</h2>
         <div id="gacha-slot-tag" class="gacha-slot-tag">HEAD GEAR</div>
-        <div id="gacha-stars" class="star-row">★☆☆</div>
+        <div id="gacha-stars" class="star-row"></div>
         <div class="modal-btn-row">
           <button class="btn btn-play" id="btn-gacha-equip" type="button">WEAR</button>
           <button class="btn btn-subtle" id="btn-gacha-close" type="button">KEEP</button>
@@ -339,11 +380,11 @@
       <div class="modal-card modal-compact">
         <h2>PAUSED</h2>
         <button class="btn btn-play" id="btn-resume" type="button">
-          <svg class="ic" viewBox="0 0 24 24"><polygon points="6,4 20,12 6,20" fill="#ffffff"/></svg>
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6.5,4 20.5,12 6.5,20" fill="#fff9ec" stroke="#181014" stroke-width="1.8" stroke-linejoin="round"/></svg>
           <span>RIDE</span>
         </button>
         <button class="btn btn-subtle" id="btn-quit-hub" type="button">
-          <svg class="ic" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9h-6v-6H9v6H3v-9z" fill="#ffffff"/></svg>
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5L12 3.8l9 7.7v8.7h-6.2v-5.6H9.2v5.6H3v-8.7z" fill="#e8d4b0" stroke="#181014" stroke-width="1.8" stroke-linejoin="round"/></svg>
           <span>CAMP</span>
         </button>
       </div>
@@ -354,14 +395,15 @@
       <div class="modal-card modal-compact">
         <div id="go-new-best" class="new-best-pill hidden">NEW BEST!</div>
         <div id="go-score-big" class="go-score-big">0m</div>
+        <div id="go-nearmiss" class="go-nearmiss hidden"></div>
 
         <div class="go-pill-row">
           <div class="stat-pill coin-pill">
-            <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffd129" stroke="#241508" stroke-width="2"/></svg>
+            <svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#d98a1c" stroke="#181014" stroke-width="2"/><circle cx="12" cy="11.4" r="7.4" fill="#ffe04d" stroke="#a65f0e" stroke-width="1.2"/></svg>
             <span id="go-coins-earned">+0</span>
           </div>
           <div class="stat-pill best-pill">
-            <svg class="ic" viewBox="0 0 24 24"><path d="M6 4h12v4a6 6 0 0 1-12 0V4zM10 14h4v4h3v2H7v-2h3v-4z" fill="#ffe047"/></svg>
+            <svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4h11v4.8a5.5 5.5 0 0 1-11 0V4z" fill="#ffe04d" stroke="#181014" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 14h4v3.5h3.5V20h-11v-2.5H10V14z" fill="#d98a1c" stroke="#181014" stroke-width="1.8" stroke-linejoin="round"/></svg>
             <span id="go-best-val">0m</span>
           </div>
         </div>
@@ -369,44 +411,46 @@
         <div id="go-missions-summary" class="missions-list go-missions"></div>
 
         <button class="btn btn-revive hidden" id="btn-revive" type="button">
-          <span>🌿</span>
+          <svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V11" stroke="#2d6e39" stroke-width="2.2" stroke-linecap="round"/><path d="M12 14C6.5 14 4 9.5 5 5.2c4.3-.8 8 2.2 7 8.8z" fill="#40c965" stroke="#181014" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 12.5c5.2 0 7.8-4.2 7-8.2-4.2-.8-7.6 2-7 8.2z" fill="#9ef7b0" stroke="#181014" stroke-width="1.8" stroke-linejoin="round"/></svg>
           <span id="btn-revive-label">SECOND WIND</span>
         </button>
 
-        <button class="btn btn-pack hidden" id="btn-post-offer" type="button">
-          <svg class="ic" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3" fill="#ffffff"/><polygon points="10,9 16,12 10,15" fill="#c96b20"/></svg>
-          <span id="btn-post-offer-label">2X</span>
+        <button class="btn btn-restart-hero" id="btn-restart" type="button">
+          <svg class="ic ic-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.2 7.5A7.6 7.6 0 1 0 19.6 14" fill="none" stroke="#181014" stroke-width="4.6" stroke-linecap="round"/><path d="M18.2 7.5A7.6 7.6 0 1 0 19.6 14" fill="none" stroke="#fff9ec" stroke-width="2.6" stroke-linecap="round"/><polygon points="19.5,3.5 20.6,10.2 14,9.2" fill="#fff9ec" stroke="#181014" stroke-width="1.5" stroke-linejoin="round"/></svg>
+          <span>RIDE AGAIN</span>
         </button>
 
-        <button class="btn btn-daily btn-share-run" id="btn-share-run" type="button">
-          <span>📤 CHALLENGE FRIEND</span>
-        </button>
-
-        <div class="modal-btn-row">
+        <div class="modal-btn-row go-secondary-row">
           <button class="btn btn-subtle btn-square" id="btn-go-hub" type="button" aria-label="Camp">
-            <svg class="ic" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9h-6v-6H9v6H3v-9z" fill="#ffffff"/></svg>
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5L12 3.8l9 7.7v8.7h-6.2v-5.6H9.2v5.6H3v-8.7z" fill="#e8d4b0" stroke="#181014" stroke-width="1.8" stroke-linejoin="round"/></svg>
           </button>
-          <button class="btn btn-play" id="btn-restart" type="button">
-            <svg class="ic" viewBox="0 0 24 24"><path d="M17.65 6.35A8 8 0 1 0 19.73 14h-2.1A6 6 0 1 1 16.2 7.8L13 11h7V4l-2.35 2.35z" fill="#ffffff"/></svg>
-            <span>AGAIN</span>
+          <button class="btn btn-daily btn-share-run" id="btn-share-run" type="button">
+            <svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17.5c1.8-5.2 5.6-7.5 10.2-7.5V6.2L20.5 12l-6.3 5.8V14c-4 0-7.2 1.2-10.2 3.5z" fill="#ffe04d" stroke="#181014" stroke-width="1.8" stroke-linejoin="round"/></svg>
+            <span>SHARE</span>
+          </button>
+          <button class="btn btn-pack hidden" id="btn-post-offer" type="button">
+            <svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6.5,4 20.5,12 6.5,20" fill="#ffe04d" stroke="#181014" stroke-width="1.8" stroke-linejoin="round"/></svg>
+            <span id="btn-post-offer-label">2X</span>
           </button>
         </div>
       </div>
     </section>
+
     <!-- GLOBAL SOCIAL ACTION TOAST -->
     <div id="social-toast" class="social-toast hidden" aria-live="polite"></div>
   </div>
 
-  <script src="./ad-config.js?v=19"></script>
-  <script src="./platform-bridge.js?v=19"></script>
-  <script src="./audio-synth.js?v=19"></script>
-  <script src="./sprites-shared.js?v=19"></script>
-  <script src="./sprites-mounts.js?v=19"></script>
-  <script src="./sprites-riders.js?v=19"></script>
-  <script src="./sprites-world.js?v=19"></script>
-  <script src="./pixel-sprites.js?v=19"></script>
-  <script src="./biomes.js?v=19"></script>
-  <script src="./ui-modals.js?v=19"></script>
-  <script src="./game.js?v=19"></script>
+  <script src="./ad-config.js?v=20"></script>
+  <script src="./platform-bridge.js?v=20"></script>
+  <script src="./audio-synth.js?v=20"></script>
+  <script src="./sprites-shared.js?v=20"></script>
+  <script src="./sprites-mounts.js?v=20"></script>
+  <script src="./sprites-riders.js?v=20"></script>
+  <script src="./sprites-world.js?v=20"></script>
+  <script src="./pixel-sprites.js?v=20"></script>
+  <script src="./biomes.js?v=20"></script>
+  <script src="./ui-icons.js?v=20"></script>
+  <script src="./ui-modals.js?v=20"></script>
+  <script src="./game.js?v=20"></script>
 </body>
 </html>

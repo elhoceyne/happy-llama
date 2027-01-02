@@ -50,6 +50,7 @@
   --leather-top: #694430;
   --leather-bot: #3f2619;
   --mint-glow: #9ef7b0;
+  --crimson-wax: #c92a42;
 
   /* Generous, Readable Fluid Type Scale */
   --fs-title: clamp(40px, 10.5vw, 68px);
@@ -130,9 +131,37 @@ html, body {
   display: inline-block;
 }
 
+.ic-xs {
+  width: 14px;
+  height: 14px;
+}
+
+.ic-sm {
+  width: 18px;
+  height: 18px;
+}
+
+.ic-md {
+  width: 24px;
+  height: 24px;
+}
+
 .ic-lg {
   width: 26px;
   height: 26px;
+}
+
+.ic-inline {
+  width: 16px;
+  height: 16px;
+  vertical-align: -3px;
+}
+
+.stars-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  vertical-align: middle;
 }
 
 .tabular {
@@ -258,7 +287,7 @@ button.heart-pill:active {
   border: 3px solid var(--ink-hard);
   border-radius: 16px;
   background: linear-gradient(180deg, var(--leather-top), var(--leather-bot));
-  box-shadow: 0 5px 0 var(--ink-hard), inset 0 3px 0 rgba(255, 255, 255, 0.28);
+  box-shadow: 0 5px 0 var(--ink-hard), inset 0 3px 0 rgba(255, 232, 182, 0.26);
   font-family: var(--font-display);
   font-weight: 400;
   font-size: var(--fs-btn);
@@ -317,6 +346,16 @@ button.heart-pill:active {
   background: linear-gradient(180deg, var(--emerald-top), var(--emerald-bot));
 }
 
+.btn-restart-hero {
+  width: 100%;
+  min-height: 60px;
+  font-size: clamp(22px, 5.4vw, 28px);
+  letter-spacing: 1px;
+  background: linear-gradient(180deg, #f5b832, #c97214);
+  color: var(--text-cream);
+  text-shadow: 0 2px 0 var(--ink-hard);
+}
+
 .btn-subtle {
   background: linear-gradient(180deg, var(--wood-warm), var(--wood-mid));
 }
@@ -343,9 +382,9 @@ button.heart-pill:active {
   height: 22px;
   z-index: 3;
   border-radius: 50%;
-  background: #e62e42;
-  border: 2px solid #ffffff;
-  color: #ffffff;
+  background: var(--crimson-wax);
+  border: 2px solid var(--rim-bone);
+  color: var(--text-cream);
   font-family: var(--font-display);
   font-weight: 400;
   font-size: 13px;

@@ -22,6 +22,7 @@
     },
     tiktok: {
       appId: '7725422882146306055',
+      clientKey: 'aw5gi7wth70gor0e',
       // TikTok Mini Games IAA Rewarded Ad Placement ID (adUnitId)
       rewardedAdUnitId: '',
     },

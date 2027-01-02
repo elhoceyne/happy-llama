@@ -281,6 +281,7 @@
             image,
             text,
             data: { challengeScore: safeScore },
+            aiDisclosure: 'NOT_AI_GENERATED',
           });
           return { ok: true, method: 'fb_share' };
         } catch (_) {
@@ -315,6 +316,7 @@
               image,
               text,
               data: { inviteScore: safeScore },
+              aiDisclosure: 'NOT_AI_GENERATED',
             });
             return { ok: true, method: 'fb_invite' };
           } catch (_) {}

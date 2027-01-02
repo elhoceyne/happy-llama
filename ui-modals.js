@@ -12,11 +12,21 @@
   const WARDROBE_SLOTS = ['All', 'Head', 'Face', 'Back', 'Trail', 'Aura'];
 
   const MOUNT_PERKS = {
-    llama: 'Balanced · Fast Spear',
-    horse: '+10% Speed · Heavy Axe',
-    wolf: '+14% Speed · Long Crouch',
-    bear: 'Pierces Rocks · Hide Armor',
+    llama: 'Balanced · Spear',
+    horse: '+10% SPD · Axe',
+    wolf: '+14% SPD · Duck+',
+    bear: 'Pierce · Armor',
   };
+
+  function getIconSvg(name, cls) {
+    const api = global.HappyLlamaIcons;
+    return api && typeof api.svg === 'function' ? api.svg(name, cls) : '';
+  }
+
+  function getStarsHtml(filled, total, cls) {
+    const api = global.HappyLlamaIcons;
+    return api && typeof api.starsHtml === 'function' ? api.starsHtml(filled, total, cls) : `${filled}/${total}`;
+  }
 
   // Cached 32x32 pixel-art store illustrations so repeated paintStoreArt() calls stay instant
   let storeArtCache = null;
@@ -668,7 +678,7 @@
 
       if (isActive) {
         btn.className = 'btn btn-play mount-btn';
-        btn.textContent = 'RIDING ✓';
+        btn.innerHTML = `${getIconSvg('check', 'ic-sm')}<span>RIDING</span>`;
         btn.disabled = true;
       } else if (unlocked) {
         btn.className = 'btn btn-play mount-btn';
@@ -680,11 +690,11 @@
         });
       } else if (!bossSlain) {
         btn.className = 'btn btn-subtle mount-btn';
-        btn.textContent = `🔒 ${m.reqBossLabel}`;
+        btn.innerHTML = `${getIconSvg('lock', 'ic-sm')}<span>${m.reqBossLabel}</span>`;
         btn.disabled = true;
       } else {
         btn.className = 'btn btn-pack mount-btn';
-        btn.textContent = `🪙 ${m.cost} UNLOCK`;
+        btn.innerHTML = `${getIconSvg('coin', 'ic-sm')}<span>${m.cost} UNLOCK</span>`;
         btn.disabled = !canBuy;
         btn.addEventListener('click', () => {
           if (coins < m.cost) return;
@@ -787,7 +797,7 @@
       const storeBtn = document.createElement('button');
       storeBtn.type = 'button';
       storeBtn.className = 'btn btn-store';
-      storeBtn.textContent = '⛺ OPEN TRAIL STORE';
+      storeBtn.innerHTML = `${getIconSvg('store', 'ic-sm')}<span>OPEN TRAIL STORE</span>`;
       storeBtn.addEventListener('click', () => {
         if (typeof ctx.onOpenStore === 'function') {
           ctx.onOpenStore();
@@ -830,13 +840,13 @@
 
       const starsEl = document.createElement('div');
       starsEl.className = 'cosmetic-stars';
-      starsEl.textContent = '★'.repeat(lv) + '☆'.repeat(3 - lv);
+      starsEl.innerHTML = getStarsHtml(lv, 3, 'ic-xs');
       card.appendChild(starsEl);
 
       if (isEq) {
         const chk = document.createElement('span');
         chk.className = 'equipped-check';
-        chk.textContent = '✓';
+        chk.innerHTML = getIconSvg('check', 'ic-xs');
         card.appendChild(chk);
       }
 

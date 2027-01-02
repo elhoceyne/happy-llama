@@ -17,7 +17,18 @@
   const audio = global.HappyLlamaAudio;
   const sprites = global.HappyLlamaSprites;
   const biomes = global.HappyLlamaBiomes;
+  const icons = global.HappyLlamaIcons;
   const modalsUi = global.HappyLlamaUI;
+
+  function iconSvg(name, cls) {
+    return icons && typeof icons.svg === 'function' ? icons.svg(name, cls) : '';
+  }
+
+  function paintTotem(canvasEl, kind, isWin) {
+    if (icons && typeof icons.paintTotemReel === 'function') {
+      icons.paintTotemReel(canvasEl, kind, Boolean(isWin));
+    }
+  }
 
   const MOUNTS_CATALOG = [
     {
@@ -47,7 +58,7 @@
       duckDur: 1.05,
       armorCd: 0,
       reqBoss: 'andean',
-      reqBossLabel: 'SLAY CONDOR (90M)',
+      reqBossLabel: 'CONDOR 90M',
       cost: 35,
     },
     {
@@ -62,7 +73,7 @@
       duckDur: 1.25,
       armorCd: 0,
       reqBoss: 'sakura',
-      reqBossLabel: 'SLAY BOAR (210M)',
+      reqBossLabel: 'BOAR 210M',
       cost: 95,
     },
     {
@@ -77,7 +88,7 @@
       duckDur: 1.05,
       armorCd: 18.0,
       reqBoss: 'tundra',
-      reqBossLabel: 'SLAY MAMMOTH (360M)',
+      reqBossLabel: 'MAMMOTH 360M',
       cost: 220,
     },
   ];
@@ -112,23 +123,23 @@
 
   // Low, Gritty, Meaningful Trail Hunts (+2 Gold per Hunt, +5 Gold on Hunter Rank-Up!)
   const MISSION_POOL = [
-    { type: 'dist', icon: '🐎', label: 'RIDE {t}M', base: 60, step: 25 },
-    { type: 'coins', icon: '🪙', label: 'FIND {t} GOLD', base: 4, step: 2 },
-    { type: 'duck', icon: '🌿', label: 'DUCK {t} ARCHES', base: 3, step: 1 },
-    { type: 'smash', icon: '🎯', label: 'BREAK {t} LOGS', base: 3, step: 1 },
-    { type: 'hawks', icon: '🦅', label: 'FEND {t} HAWKS', base: 2, step: 1 },
-    { type: 'boss', icon: '🦁', label: 'SLAY {t} BEAST', base: 1, step: 1 },
+    { type: 'dist', icon: 'mount', label: 'RIDE {t}M', base: 60, step: 25 },
+    { type: 'coins', icon: 'coin', label: 'FIND {t} GOLD', base: 4, step: 2 },
+    { type: 'duck', icon: 'duckDown', label: 'DUCK {t} ARCHES', base: 3, step: 1 },
+    { type: 'smash', icon: 'target', label: 'BREAK {t} LOGS', base: 3, step: 1 },
+    { type: 'hawks', icon: 'condor', label: 'FEND {t} HAWKS', base: 2, step: 1 },
+    { type: 'boss', icon: 'trophy', label: 'SLAY {t} BEAST', base: 1, step: 1 },
   ];
 
   // Long-Run Wild Apex Beast Schedule (Hard-earned Boss Trophy Seals!)
   const BOSS_SCHEDULE = [
-    { m: 90,  id: 'andean', icon: '🦅', name: 'GREAT CONDOR',    hp: 6,  bounty: 4 },
-    { m: 210, id: 'sakura', icon: '🐗', name: 'RAZOR-TUSK BOAR', hp: 9,  bounty: 7 },
-    { m: 360, id: 'tundra', icon: '🦣', name: 'GLACIER MAMMOTH', hp: 13, bounty: 12 },
-    { m: 540, id: 'canyon', icon: '🦂', name: 'CANYON SCORPION', hp: 17, bounty: 18 },
+    { m: 90,  id: 'andean', icon: 'condor', name: 'GREAT CONDOR',    hp: 6,  bounty: 4 },
+    { m: 210, id: 'sakura', icon: 'boar', name: 'RAZOR-TUSK BOAR', hp: 9,  bounty: 7 },
+    { m: 360, id: 'tundra', icon: 'mammoth', name: 'GLACIER MAMMOTH', hp: 13, bounty: 12 },
+    { m: 540, id: 'canyon', icon: 'scorpion', name: 'CANYON SCORPION', hp: 17, bounty: 18 },
   ];
 
-  const TOTEM_ICONS = ['🌿', '🐎', '🪙', '💨'];
+  const TOTEM_KINDS = (icons && icons.TOTEM_KINDS) || ['herb', 'mount', 'coin', 'wind'];
 
   const PACK_COST = 15;
   const HERB_COST = 12;
@@ -185,6 +196,12 @@
       stampProgress: 0,
       lastAdSec: 0,
       lastDailyDayUtc: -1,
+      dailyStreak: 0,
+      lastActiveDayUtc: -1,
+      lastDailyBountyDayUtc: -1,
+      lastRewardDay: -1,
+      coachDuckDone: false,
+      coachThrowDone: false,
       preferredBiome: 0,
       equipped: { Head: '', Face: '', Back: '', Aura: '', Trail: '' },
       owned: {},
@@ -262,8 +279,14 @@
     hubHearts: document.getElementById('hub-hearts'),
     hubHeartPlus: document.getElementById('hub-heart-plus'),
     hubWorldBadge: document.getElementById('hub-world-badge'),
+    hubFirstSubtitle: document.getElementById('hub-first-subtitle'),
+    hubMissionsCard: document.getElementById('hub-missions-card'),
     hubRank: document.getElementById('hub-rank'),
     hubRankStars: document.getElementById('hub-rank-stars'),
+    hubStreakPill: document.getElementById('hub-streak-pill'),
+    hubStreakText: document.getElementById('hub-streak-text'),
+    hubDailyBounty: document.getElementById('hub-daily-bounty'),
+    btnMissionsToggle: document.getElementById('btn-missions-toggle'),
     hubMissionsList: document.getElementById('hub-missions-list'),
     hubStampDots: document.getElementById('hub-stamp-dots'),
     badgeStables: document.getElementById('badge-stables'),
@@ -294,16 +317,23 @@
     wardrobeTabs: document.getElementById('wardrobe-tabs'),
     wardrobeGrid: document.getElementById('wardrobe-grid'),
     hudScore: document.getElementById('hud-score'),
+    hudMilestone: document.getElementById('hud-milestone'),
+    hudMilestoneIcon: document.getElementById('hud-milestone-icon'),
+    hudMilestoneText: document.getElementById('hud-milestone-text'),
     bossHud: document.getElementById('boss-hud'),
+    bossIcon: document.getElementById('boss-icon'),
     bossName: document.getElementById('boss-name'),
     bossHpFill: document.getElementById('boss-hp-fill'),
     hudFever: document.getElementById('hud-fever'),
+    hudFeverIcon: document.getElementById('hud-fever-icon'),
+    hudFeverText: document.getElementById('hud-fever-text'),
     hudTokensPill: document.getElementById('hud-tokens-pill'),
     hudTokens: document.getElementById('hud-tokens'),
     hudCoins: document.getElementById('hud-coins'),
     hudBoostFill: document.getElementById('hud-boost-fill'),
     btnDuck: document.getElementById('btn-duck'),
     btnThrow: document.getElementById('btn-throw'),
+    btnThrowIcon: document.getElementById('btn-throw-icon'),
     btnThrowLabel: document.getElementById('btn-throw-label'),
     throwCdFill: document.getElementById('throw-cd-fill'),
     missionToast: document.getElementById('mission-toast'),
@@ -314,6 +344,11 @@
     btnResume: document.getElementById('btn-resume'),
     btnQuitHub: document.getElementById('btn-quit-hub'),
     slotTokensLeft: document.getElementById('slot-tokens-left'),
+    slotReelWraps: [
+      document.getElementById('reel-wrap-0'),
+      document.getElementById('reel-wrap-1'),
+      document.getElementById('reel-wrap-2'),
+    ],
     slotReels: [
       document.getElementById('reel-0'),
       document.getElementById('reel-1'),
@@ -331,6 +366,7 @@
     btnGachaClose: document.getElementById('btn-gacha-close'),
     goNewBest: document.getElementById('go-new-best'),
     goScoreBig: document.getElementById('go-score-big'),
+    goNearmiss: document.getElementById('go-nearmiss'),
     goCoinsEarned: document.getElementById('go-coins-earned'),
     goBestVal: document.getElementById('go-best-val'),
     goMissionsSummary: document.getElementById('go-missions-summary'),
@@ -356,6 +392,11 @@
   let lastRevealedPull = null;
   let activeReviveMode = null;
   let activeWardrobeSlot = 'All';
+  let hubMissionsExpanded = false;
+  let runMissionStart = {};
+  let lastHudMilestoneKey = '';
+  let lastBossIconKey = '';
+  let lastFeverIconKey = '';
   let activeDda = { scalar: 0, tier: 0, spawnScale: 1, forgiveness: 1 };
 
   const sim = {
@@ -404,7 +445,7 @@
     nextBossIdx: 0,
     nextBossMeters: BOSS_SCHEDULE[0].m,
     boss: {
-      active: false, id: 'andean', icon: '🦅', name: 'GREAT CONDOR',
+      active: false, id: 'andean', icon: 'condor', name: 'GREAT CONDOR',
       hp: 6, maxHp: 6, bounty: 4, phase: 'intro',
       x: 300, targetX: 170, y: 40, targetY: 40,
       timer: 0, attackStep: 0, telegraphTimer: 0, nextLane: 12,
@@ -447,8 +488,42 @@
   }
 
   // =========================================================================
-  // 3-HUNT MISSION & RANK PROGRESSION (Scarce +2 / +5 Gold Rewards!)
+  // DAILY CAMPFIRE STREAK & 3-HUNT MISSION PROGRESSION
   // =========================================================================
+  function getTodayUtcDay() {
+    return Math.floor(Date.now() / 86400000);
+  }
+
+  function syncDailyCampfireStreak() {
+    const todayUtc = getTodayUtcDay();
+    const lastDay = typeof profile.lastActiveDayUtc === 'number' ? profile.lastActiveDayUtc : -1;
+    if (lastDay === todayUtc) {
+      profile.dailyStreak = Math.max(1, profile.dailyStreak || 1);
+      return;
+    }
+    if (lastDay === todayUtc - 1) {
+      profile.dailyStreak = (profile.dailyStreak || 0) + 1;
+      profile.lastActiveDayUtc = todayUtc;
+      let giftMsg = '';
+      if (profile.dailyStreak === 3) {
+        profile.reviveHearts = (profile.reviveHearts || 0) + 1;
+        giftMsg = 'DAY 3 CAMPFIRE STREAK! +1 HERB';
+      } else if (profile.dailyStreak % 5 === 0) {
+        profile.coins += 3;
+        giftMsg = `DAY ${profile.dailyStreak} CAMPFIRE STREAK! +3 GOLD`;
+      } else if (profile.dailyStreak >= 2) {
+        profile.coins += 2;
+        giftMsg = `DAY ${profile.dailyStreak} CAMPFIRE STREAK! +2 GOLD`;
+      }
+      persistImmediate();
+      if (giftMsg) showSocialToast(giftMsg);
+    } else {
+      profile.dailyStreak = 1;
+      profile.lastActiveDayUtc = todayUtc;
+      persistImmediate();
+    }
+  }
+
   function showMissionToast(text) {
     if (!ui.missionToast || !ui.missionToastText) return;
     ui.missionToastText.textContent = text;
@@ -456,7 +531,7 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
       ui.missionToast.classList.add('hidden');
-    }, 2000);
+    }, 2200);
   }
 
   function advanceMission(type, amount) {
@@ -471,14 +546,34 @@
         profile.coins += 2;
         profile.stars = (profile.stars || 0) + 1;
         audio.play('mission_complete');
+
+        const todayUtc = getTodayUtcDay();
+        const prevBountyDay = Math.max(
+          typeof profile.lastDailyBountyDayUtc === 'number' ? profile.lastDailyBountyDayUtc : -1,
+          typeof profile.lastRewardDay === 'number' ? profile.lastRewardDay : -1,
+        );
+        let dailyBountyAwarded = false;
+        if (prevBountyDay !== todayUtc) {
+          profile.lastDailyBountyDayUtc = todayUtc;
+          profile.lastRewardDay = todayUtc;
+          profile.coins += 3;
+          dailyBountyAwarded = true;
+        }
+
         if (profile.stars >= 3) {
           profile.stars -= 3;
           profile.rank = (profile.rank || 1) + 1;
           profile.coins += 5;
           audio.play('fanfare');
-          showMissionToast(`RANK LV.${profile.rank}! +5 🪙`);
+          showMissionToast(
+            dailyBountyAwarded
+              ? `RANK LV.${profile.rank}! +5 GOLD · DAILY BOUNTY +3`
+              : `RANK LV.${profile.rank}! +5 GOLD`,
+          );
+        } else if (dailyBountyAwarded) {
+          showMissionToast('DAILY BOUNTY +3 GOLD (+5 TOTAL)');
         } else {
-          showMissionToast(`${m.icon} ${m.label} +2 🪙`);
+          showMissionToast(`${m.label} +2 GOLD`);
         }
       }
     }
@@ -501,21 +596,49 @@
     persistImmediate();
   }
 
-  function renderMissionsInto(container) {
-    if (!container || !Array.isArray(profile.missions)) return;
+  function renderMissionsInto(container, options) {
+    if (!container || !Array.isArray(profile.missions)) return 0;
+    const opts = options || {};
+    let list = profile.missions;
+
+    if (opts.spotlightOnly && !hubMissionsExpanded) {
+      const incomplete = list.filter((m) => !m.done);
+      if (incomplete.length > 0) {
+        let best = incomplete[0];
+        let bestRatio = best.progress / Math.max(1, best.target);
+        for (let i = 1; i < incomplete.length; i++) {
+          const r = incomplete[i].progress / Math.max(1, incomplete[i].target);
+          if (r > bestRatio) {
+            bestRatio = r;
+            best = incomplete[i];
+          }
+        }
+        list = [best];
+      } else if (list.length > 0) {
+        list = [list[0]];
+      }
+    } else if (opts.progressedOnly) {
+      list = list.filter((m) => m.done || m.progress > (runMissionStart[m.id] || 0));
+    }
+
     container.innerHTML = '';
-    for (const m of profile.missions) {
+    for (const m of list) {
       const pct = Math.min(100, Math.round((m.progress / Math.max(1, m.target)) * 100));
+      const iconKey = icons && typeof icons.missionIcon === 'function' ? icons.missionIcon(m.type) : 'star';
+      const countHtml = m.done
+        ? `${iconSvg('check', 'ic-xs')}<span>+2</span>`
+        : `${Math.floor(m.progress)}/${m.target}`;
       const row = document.createElement('div');
       row.className = `mission-row${m.done ? ' done' : ''}`;
       row.innerHTML =
-        `<span class="mission-icon">${m.icon}</span>` +
+        `<span class="mission-icon">${iconSvg(iconKey, 'ic-sm')}</span>` +
         `<div class="mission-info">` +
-          `<div class="mission-top"><span>${m.label}</span><span class="mission-count">${m.done ? '✓ +2' : `${Math.floor(m.progress)}/${m.target}`}</span></div>` +
+          `<div class="mission-top"><span>${m.label}</span><span class="mission-count">${countHtml}</span></div>` +
           `<div class="mission-bar"><div class="mission-bar-fill" style="width:${pct}%"></div></div>` +
         `</div>`;
       container.appendChild(row);
     }
+    return list.length;
   }
 
   // =========================================================================
@@ -623,11 +746,12 @@
     }
     const nextStamp = Math.min(3, profile.stampProgress + 1);
     if (nextStamp >= 3) return { placement: 'StampCardProgress', btnText: 'EPIC GEAR!' };
-    if (result.coins >= 3) return { placement: 'DoubleRunCoins', btnText: `2X (+${result.coins})` };
+    if (result.coins >= 2) return { placement: 'DoubleRunCoins', btnText: `2X (+${result.coins})` };
     return null;
   }
 
   function recordAdWatched(placement) {
+    sessionAdPromptsShown++;
     profile.lastAdSec = Math.floor(Date.now() / 1000);
     profile.telemetry.runsSinceAdPrompt = 0;
     if (placement === 'DailyFreePull') profile.lastDailyDayUtc = Math.floor(Date.now() / 86400000);
@@ -713,6 +837,11 @@
     if (state !== 'playing' || !sim.alive) return;
     if (sim.throwCooldown > 0) return;
 
+    if (!profile.coachThrowDone) {
+      profile.coachThrowDone = true;
+      persistImmediate();
+    }
+
     const mCfg = getActiveMountCfg();
     sim.throwCooldown = mCfg.cd;
     sim.throwAnimTimer = 0.22;
@@ -771,7 +900,8 @@
     audio.setBossBgm(true);
     sim.shakeTimer = 0.28;
     sim.shakeMag = 3.2;
-    addPopup(view.vw * 0.5, view.groundY - 96, `${def.icon} ${def.name}!`, '#ffe066');
+    addPopup(view.vw * 0.5, view.groundY - 96, `${def.name}!`, '#ffe066');
+    addPopup(view.vw * 0.5, view.groundY - 74, `THROW ${getActiveMountCfg().weaponLabel}!`, '#ffe066');
     refreshHud();
   }
 
@@ -816,7 +946,6 @@
         b.timer = 0.85;
         b.attackStep = 0;
         b.telegraphTimer = 0;
-        addPopup(view.vw * 0.5, view.groundY - 76, `THROW ${getActiveMountCfg().weaponLabel}! 🎯`, '#ffe066');
       }
       return;
     }
@@ -859,7 +988,7 @@
         sim.runTotemTokens++;
         gainBoostCharge(42);
         advanceMission('boss', 1);
-        addPopup(view.vw * 0.5, view.groundY - 96, `BEAST SLAIN! +${bounty} 🪙`, '#ffe066');
+        addPopup(view.vw * 0.5, view.groundY - 96, `BEAST SLAIN! +${bounty}`, '#ffe066', sprites.coinFrames[0]);
 
         sim.spawnCursorX = Math.max(view.vw + 165, sim.spawnCursorX);
         if (!sim.transition.active) triggerBiomePortalTransition();
@@ -1018,10 +1147,27 @@
     if ((profile.headstarts || 0) > 0) {
       profile.headstarts--;
       persistImmediate();
-      triggerWildSprint(true, 'WILD STAMPEDE! 🐎');
+      triggerWildSprint(true, 'WILD STAMPEDE!');
     }
 
+    runMissionStart = {};
+    if (Array.isArray(profile.missions)) {
+      for (const m of profile.missions) runMissionStart[m.id] = m.progress || 0;
+    }
+
+    if (ui.btnThrowIcon) {
+      const wKey = icons && typeof icons.weaponIcon === 'function' ? icons.weaponIcon(mCfg.weapon) : 'spear';
+      ui.btnThrowIcon.innerHTML = iconSvg(wKey, 'ic-sm');
+    }
     ui.btnThrowLabel.textContent = mCfg.weaponLabel;
+    if (ui.btnBoost) ui.btnBoost.classList.add('hidden');
+    if (ui.hudMilestone) ui.hudMilestone.classList.add('hidden');
+    if (ui.btnDuck) ui.btnDuck.classList.remove('btn-coach-pulse');
+    if (ui.btnThrow) ui.btnThrow.classList.remove('btn-coach-pulse');
+    lastHudMilestoneKey = '';
+    lastBossIconKey = '';
+    lastFeverIconKey = '';
+
     audio.setFeverTier(0);
     state = 'playing';
     showOnly('hud');
@@ -1078,6 +1224,10 @@
     sim.duckHeld = true;
     if (ui.btnDuck) ui.btnDuck.classList.add('held');
     if (state !== 'playing' || !sim.alive) return;
+    if (!profile.coachDuckDone) {
+      profile.coachDuckDone = true;
+      persistImmediate();
+    }
     if (cancelRecentHop && !sim.onGround && sim.y < 38) {
       sim.y = 0;
       sim.vy = 0;
@@ -1128,7 +1278,7 @@
       sim.shakeTimer = Math.max(sim.shakeTimer, 0.16);
       sim.shakeMag = Math.max(sim.shakeMag, 2.4);
       spawnPixelBurst(sim.llamaX + 24, view.groundY - sim.y - 22, '#ffe066', 12);
-      addPopup(sim.llamaX + 36, view.groundY - sim.y - 46, 'STAMPEDE READY! 🔥', '#ffe066');
+      addPopup(sim.llamaX + 36, view.groundY - sim.y - 46, 'STAMPEDE READY!', '#ffe066');
     } else if (prev < 85 && sim.boostMeter >= 85) {
       addPopup(sim.llamaX + 32, view.groundY - sim.y - 42, 'ALMOST FULL!', '#ffd166');
     }
@@ -1188,9 +1338,9 @@
     ui.slotPrizeBanner.classList.add('hidden');
     ui.btnSlotSpin.disabled = false;
     ui.btnSlotSkip.disabled = false;
-    ui.slotReels.forEach((el, i) => {
-      el.textContent = TOTEM_ICONS[i % TOTEM_ICONS.length];
-      el.classList.remove('spinning', 'win');
+    ui.slotReels.forEach((canvasEl, i) => {
+      paintTotem(canvasEl, TOTEM_KINDS[i % TOTEM_KINDS.length], false);
+      if (ui.slotReelWraps[i]) ui.slotReelWraps[i].classList.remove('spinning', 'win');
     });
     showOnly('slot');
   }
@@ -1206,12 +1356,16 @@
 
     const r = Math.random();
     let prize;
-    if (!sim.reviveUsed && r < 0.30) prize = { icon: '🌿', kind: 'revive', label: 'SECOND WIND!' };
-    else if (r < 0.58) prize = { icon: '🐎', kind: 'surge', label: 'FINAL SURGE +15M!' };
-    else if (r < 0.84) prize = { icon: '🪙', kind: 'coins', label: '+3 GOLD COINS!' };
-    else prize = { icon: '💨', kind: 'headstart', label: 'NEXT RUN STAMPEDE!' };
+    if (!sim.reviveUsed && r < 0.30) prize = { symbol: 'herb', kind: 'revive', label: 'SECOND WIND!' };
+    else if (r < 0.58) prize = { symbol: 'mount', kind: 'surge', label: 'FINAL SURGE +15M!' };
+    else if (r < 0.84) prize = { symbol: 'coin', kind: 'coins', label: '+3 GOLD COINS!' };
+    else prize = { symbol: 'wind', kind: 'headstart', label: 'NEXT RUN STAMPEDE!' };
 
-    ui.slotReels.forEach((el) => { el.classList.remove('win'); el.classList.add('spinning'); });
+    ui.slotReelWraps.forEach((wrap) => {
+      if (!wrap) return;
+      wrap.classList.remove('win');
+      wrap.classList.add('spinning');
+    });
 
     const lockTimes = [440, 660, 880];
     const startMs = performance.now();
@@ -1219,13 +1373,15 @@
       const elapsed = performance.now() - startMs;
       let anySpinning = false;
       for (let i = 0; i < 3; i++) {
+        const wrap = ui.slotReelWraps[i];
+        const canvasEl = ui.slotReels[i];
         if (elapsed < lockTimes[i]) {
           anySpinning = true;
-          ui.slotReels[i].textContent = TOTEM_ICONS[Math.floor(Math.random() * TOTEM_ICONS.length)];
-        } else if (ui.slotReels[i].classList.contains('spinning')) {
-          ui.slotReels[i].classList.remove('spinning');
-          ui.slotReels[i].classList.add('win');
-          ui.slotReels[i].textContent = prize.icon;
+          paintTotem(canvasEl, TOTEM_KINDS[Math.floor(Math.random() * TOTEM_KINDS.length)], false);
+        } else if (wrap && wrap.classList.contains('spinning')) {
+          wrap.classList.remove('spinning');
+          wrap.classList.add('win');
+          paintTotem(canvasEl, prize.symbol, true);
           audio.play('tap');
         }
       }
@@ -1247,7 +1403,7 @@
             sim.vy = 240;
             sim.onGround = false;
             audio.play('rainbow');
-            addPopup(sim.llamaX + 34, view.groundY - 50, 'FINAL SURGE! 🐎', '#ffe066');
+            addPopup(sim.llamaX + 34, view.groundY - 50, 'FINAL SURGE!', '#ffe066');
           } else {
             if (prize.kind === 'coins') {
               profile.coins += 3;
@@ -1277,17 +1433,76 @@
     state = 'reviving';
     showOnly('hud');
     audio.play('second_wind');
-    addPopup(sim.llamaX + 26, view.groundY - 56, 'SECOND WIND! 🌿', '#a3f7b5');
+    addPopup(sim.llamaX + 26, view.groundY - 56, 'SECOND WIND!', '#a3f7b5');
     refreshHud();
+  }
+
+  function computeNearMissCallout(finalMeters, prevBest, isNewBest) {
+    // 1. Next Wild Apex Boss within 20m
+    const bossGap = Math.ceil(sim.nextBossMeters - finalMeters);
+    if (bossGap > 0 && bossGap <= 20) {
+      const bossDef = BOSS_SCHEDULE[sim.nextBossIdx % BOSS_SCHEDULE.length];
+      return `${bossGap}M FROM ${bossDef.name}`;
+    }
+
+    // 2. Personal Best within 15m
+    if (!isNewBest && prevBest > 0) {
+      const bestGap = prevBest - finalMeters;
+      if (bestGap > 0 && bestGap <= 15) {
+        return `${bestGap}M SHY OF BEST`;
+      }
+    }
+
+    // 3. Almost-complete active hunt (within 25% of target)
+    if (Array.isArray(profile.missions)) {
+      let bestMission = null;
+      let bestRem = Infinity;
+      for (const m of profile.missions) {
+        if (m.done || m.progress <= 0) continue;
+        const rem = Math.ceil(m.target - m.progress);
+        const threshold = Math.max(1, Math.ceil(m.target * 0.25));
+        if (rem > 0 && rem <= threshold && rem < bestRem) {
+          bestRem = rem;
+          bestMission = m;
+        }
+      }
+      if (bestMission) {
+        return `${bestRem} MORE FOR ${bestMission.label}`;
+      }
+    }
+
+    // 4. Affordable unlock within 4 Gold
+    for (const m of MOUNTS_CATALOG) {
+      if (profile.unlockedMounts[m.id]) continue;
+      const bossOk = !m.reqBoss || Boolean(profile.defeatedBosses[m.reqBoss]);
+      const need = m.cost - profile.coins;
+      if (bossOk && need > 0 && need <= 4) {
+        return `${need} GOLD FROM ${m.name}`;
+      }
+    }
+    const packNeed = PACK_COST - profile.coins;
+    if (packNeed > 0 && packNeed <= 4) {
+      return `${packNeed} GOLD FROM TRAIL PACK`;
+    }
+    const herbNeed = HERB_COST - profile.coins;
+    if (herbNeed > 0 && herbNeed <= 4) {
+      return `${herbNeed} GOLD FROM REVIVE HERB`;
+    }
+
+    return '';
   }
 
   function presentGameOverModal() {
     state = 'gameover';
     audio.stopBgm();
+    if (ui.btnDuck) ui.btnDuck.classList.remove('btn-coach-pulse');
+    if (ui.btnThrow) ui.btnThrow.classList.remove('btn-coach-pulse');
+
     const finalMeters = Math.floor(sim.distanceMeters);
     sim.score = finalMeters;
 
-    const isNewBest = finalMeters > profile.telemetry.personalBest;
+    const prevBest = profile.telemetry.personalBest || 0;
+    const isNewBest = finalMeters > prevBest;
     lastRunResult = { score: finalMeters, coins: sim.coins, duration: sim.elapsed, reviveUsed: sim.reviveUsed };
     recordRunTelemetry(lastRunResult);
     profile.coins += sim.coins;
@@ -1298,10 +1513,10 @@
     if (!sim.reviveUsed) {
       if ((profile.reviveHearts || 0) > 0) {
         activeReviveMode = 'heart';
-        ui.btnReviveLabel.textContent = `SECOND WIND (🌿 ${profile.reviveHearts})`;
+        ui.btnReviveLabel.textContent = `SECOND WIND (x${profile.reviveHearts})`;
       } else if (profile.coins >= HERB_COST) {
         activeReviveMode = 'coins';
-        ui.btnReviveLabel.textContent = `SECOND WIND (${HERB_COST} 🪙)`;
+        ui.btnReviveLabel.textContent = `SECOND WIND (${HERB_COST} GOLD)`;
       } else if (
         profile.telemetry.totalAttempts > 2 &&
         sim.elapsed >= MIN_RUN_SEC_FOR_REVIVE &&
@@ -1315,13 +1530,20 @@
     }
 
     lastPostOffer = evaluatePostRunOffer(lastRunResult, isNewBest);
-    if (activeReviveMode === 'ad' || lastPostOffer) sessionAdPromptsShown++;
 
     ui.goNewBest.classList.toggle('hidden', !isNewBest);
     ui.goScoreBig.textContent = `${finalMeters}m`;
+    if (ui.goNearmiss) {
+      const nmText = computeNearMissCallout(finalMeters, prevBest, isNewBest);
+      ui.goNearmiss.textContent = nmText;
+      ui.goNearmiss.classList.toggle('hidden', !nmText);
+    }
     ui.goCoinsEarned.textContent = `+${sim.coins}`;
     ui.goBestVal.textContent = `${profile.telemetry.personalBest}m`;
-    renderMissionsInto(ui.goMissionsSummary);
+    const progressedCount = renderMissionsInto(ui.goMissionsSummary, { progressedOnly: true });
+    if (ui.goMissionsSummary) {
+      ui.goMissionsSummary.classList.toggle('hidden', progressedCount === 0);
+    }
 
     ui.btnRevive.classList.toggle('hidden', !activeReviveMode);
     ui.btnPostOffer.classList.toggle('hidden', !lastPostOffer);
@@ -1332,8 +1554,8 @@
     refreshHubMeta();
   }
 
-  function addPopup(x, y, text, color) {
-    sim.popups.push({ x, y, text, color, life: 0.88 });
+  function addPopup(x, y, text, color, iconSprite) {
+    sim.popups.push({ x, y, text, color, iconSprite: iconSprite || null, life: 0.88 });
   }
 
   function spawnPixelBurst(x, y, color, count) {
@@ -1398,7 +1620,7 @@
           sim.shakeMag = 4.8;
           clearTrailWithEarthTremor(sim.llamaX + 22, view.groundY - 42, '#ffe066', '#5ac476');
           spawnPixelBurst(sim.llamaX + 22, view.groundY - 42, '#ffe066', 18);
-          addPopup(sim.llamaX + 42, view.groundY - 76, 'RISE AGAIN! 🌿', '#a3f7b5');
+          addPopup(sim.llamaX + 42, view.groundY - 76, 'RISE AGAIN!', '#a3f7b5');
           if (sim.boss.active && sim.boss.phase === 'fight') damageBoss(1.5);
         }
         const p2 = Math.min(1, (ra.timer - 0.42) / (ra.duration - 0.42));
@@ -1500,7 +1722,7 @@
       sim.bestSignPassed = true;
       audio.play('fanfare');
       spawnPixelBurst(sim.llamaX + 24, view.groundY - 40, '#ffe066', 14);
-      addPopup(view.vw * 0.5, view.groundY - 90, 'NEW RECORD! 🏆', '#ffe066');
+      addPopup(view.vw * 0.5, view.groundY - 90, 'NEW RECORD!', '#ffe066');
     }
 
     // Trigger Long-Run Wild Apex Boss Hunts at 90m, 210m, 360m, 540m!
@@ -1845,7 +2067,7 @@
           sim.runTotemTokens++;
           audio.play('slot_win');
           spawnPixelBurst(st.x + 9, view.groundY - st.y - 9, '#f5c242', 10);
-          addPopup(st.x + 9, view.groundY - st.y - 24, 'TOTEM! 🪵', '#ffe066');
+          addPopup(st.x + 9, view.groundY - st.y - 24, 'TOTEM!', '#ffe066', sprites.totemTokenFrames[0]);
         }
       }
       if (st.collected || st.x < -30) sim.totemTokens.splice(i, 1);
@@ -1872,7 +2094,7 @@
           gainBoostCharge(16);
           audio.play('coin');
           spawnPixelBurst(c.x, view.groundY - c.y, '#ffe066', 5);
-          addPopup(c.x, view.groundY - c.y - 16, '+1 🪙', '#ffe066');
+          addPopup(c.x, view.groundY - c.y - 16, '+1', '#ffe066', sprites.coinFrames[0]);
         }
       }
       if (c.collected || c.x < -30) sim.coinEntities.splice(i, 1);
@@ -2190,12 +2412,29 @@
 
     for (const pop of sim.popups) {
       displayCtx.globalAlpha = Math.max(0, Math.min(1, pop.life * 1.4));
-      displayCtx.font = `400 ${Math.max(21, Math.round(sy * 13.5))}px "Lilita One", Impact, sans-serif`;
+      const fontPx = Math.max(21, Math.round(sy * 13.5));
+      displayCtx.font = `400 ${fontPx}px "Lilita One", Impact, sans-serif`;
       displayCtx.strokeStyle = '#120a08';
       displayCtx.lineWidth = 5;
-      displayCtx.strokeText(pop.text, pop.x * sx, pop.y * sy);
-      displayCtx.fillStyle = pop.color;
-      displayCtx.fillText(pop.text, pop.x * sx, pop.y * sy);
+      const cx = pop.x * sx;
+      const cy = pop.y * sy;
+      if (pop.iconSprite) {
+        const iconSize = Math.round(fontPx * 0.92);
+        const gap = Math.round(fontPx * 0.22);
+        const textW = displayCtx.measureText(pop.text).width;
+        const totalW = iconSize + gap + textW;
+        const leftX = Math.round(cx - totalW * 0.5);
+        displayCtx.imageSmoothingEnabled = false;
+        displayCtx.drawImage(pop.iconSprite, leftX, Math.round(cy - iconSize * 0.82), iconSize, iconSize);
+        const textX = leftX + iconSize + gap + textW * 0.5;
+        displayCtx.strokeText(pop.text, textX, cy);
+        displayCtx.fillStyle = pop.color;
+        displayCtx.fillText(pop.text, textX, cy);
+      } else {
+        displayCtx.strokeText(pop.text, cx, cy);
+        displayCtx.fillStyle = pop.color;
+        displayCtx.fillText(pop.text, cx, cy);
+      }
     }
     displayCtx.restore();
   }
@@ -2222,9 +2461,9 @@
     if (mode !== 'store' && ui.store) ui.store.classList.add('hidden');
     if (mode !== 'wardrobe') ui.wardrobe.classList.add('hidden');
     if (mode !== 'stables') ui.stables.classList.add('hidden');
-    if (mode === 'hub') {
+    if (mode === 'hub' && (profile.telemetry.totalAttempts || 0) >= 1) {
       platform.showBanner?.();
-    } else if (mode === 'hud') {
+    } else if (mode === 'hud' || mode === 'hub') {
       platform.hideBanner?.();
     }
   }
@@ -2277,8 +2516,13 @@
   }
 
   function refreshHubMeta() {
+    const isFirstRun = (profile.telemetry.totalAttempts || 0) === 0;
     const b = biomes.getBiome(sim.biomeIndex);
     const shortWorld = { andean: 'ANDES', sakura: 'VALLEY', tundra: 'TUNDRA', canyon: 'CANYON' }[b.id] || 'TRAIL';
+
+    ui.hub.classList.toggle('hub-stage-first', isFirstRun);
+    if (ui.hubFirstSubtitle) ui.hubFirstSubtitle.classList.toggle('hidden', !isFirstRun);
+
     ui.hubWorldBadge.textContent = shortWorld;
     ui.hubCoins.textContent = String(profile.coins);
     ui.hubBest.textContent = `${profile.telemetry.personalBest}m`;
@@ -2286,20 +2530,48 @@
     ui.hubHeartPlus.classList.toggle('hidden', profile.coins < HERB_COST);
     ui.hubRank.textContent = String(profile.rank || 1);
 
-    const starDots = ui.hubRankStars.querySelectorAll('.star-dot');
-    starDots.forEach((d, idx) => d.classList.toggle('filled', idx < (profile.stars || 0)));
-    renderMissionsInto(ui.hubMissionsList);
+    if (ui.hubRankStars) {
+      ui.hubRankStars.innerHTML = icons && typeof icons.starsHtml === 'function'
+        ? icons.starsHtml(profile.stars || 0, 3, 'ic-xs')
+        : '';
+    }
+
+    if (ui.hubStreakText) {
+      ui.hubStreakText.textContent = `DAY ${Math.max(1, profile.dailyStreak || 1)}`;
+    }
+
+    const todayUtc = getTodayUtcDay();
+    const prevBountyDay = Math.max(
+      typeof profile.lastDailyBountyDayUtc === 'number' ? profile.lastDailyBountyDayUtc : -1,
+      typeof profile.lastRewardDay === 'number' ? profile.lastRewardDay : -1,
+    );
+    if (ui.hubDailyBounty) {
+      ui.hubDailyBounty.classList.toggle('hidden', isFirstRun || prevBountyDay === todayUtc);
+    }
+
+    if (ui.hubMissionsCard) {
+      ui.hubMissionsCard.classList.toggle('expanded', hubMissionsExpanded);
+    }
+    if (ui.btnMissionsToggle) {
+      ui.btnMissionsToggle.setAttribute('aria-expanded', hubMissionsExpanded ? 'true' : 'false');
+      ui.btnMissionsToggle.textContent = hubMissionsExpanded ? 'LESS' : 'ALL 3';
+    }
+
+    renderMissionsInto(ui.hubMissionsList, { spotlightOnly: true });
 
     ui.wardrobeCount.textContent = String(Object.keys(profile.owned).length);
     if (ui.pityInline) ui.pityInline.textContent = `${profile.epicPity}/10 · ${profile.legendaryPity}/35`;
 
-    const dots = ui.hubStampDots.querySelectorAll('.dot');
-    dots.forEach((d, idx) => d.classList.toggle('filled', idx < profile.stampProgress));
+    const stampProg = profile.stampProgress || 0;
+    if (ui.hubStampDots) {
+      ui.hubStampDots.classList.toggle('hidden', isFirstRun || stampProg <= 0);
+      const dots = ui.hubStampDots.querySelectorAll('.dot');
+      dots.forEach((d, idx) => d.classList.toggle('filled', idx < stampProg));
+    }
 
-    ui.badgeStables.classList.toggle('hidden', !hasAnyMountReadyToUnlock());
+    ui.badgeStables.classList.toggle('hidden', isFirstRun || !hasAnyMountReadyToUnlock());
     if (ui.badgeStore) {
-      const storeAlert = canOfferDailyPull() || profile.coins >= HERB_COST;
-      ui.badgeStore.classList.toggle('hidden', !storeAlert);
+      ui.badgeStore.classList.toggle('hidden', isFirstRun || profile.coins < PACK_COST);
     }
     refreshStoreModal();
   }
@@ -2312,15 +2584,70 @@
     if (ui.bossHud) {
       ui.bossHud.classList.toggle('hidden', !sim.boss.active);
       if (sim.boss.active) {
-        ui.bossName.textContent = `${sim.boss.icon} ${sim.boss.name}`;
+        const bKey = icons && typeof icons.bossIcon === 'function' ? icons.bossIcon(sim.boss.id) : 'fang';
+        if (ui.bossIcon && lastBossIconKey !== bKey) {
+          ui.bossIcon.innerHTML = iconSvg(bKey, 'ic-sm');
+          lastBossIconKey = bKey;
+        }
+        ui.bossName.textContent = sim.boss.name;
         ui.bossHpFill.style.width = `${Math.max(0, Math.round((sim.boss.hp / Math.max(1, sim.boss.maxHp)) * 100))}%`;
       }
     }
 
-    ui.hudFever.classList.toggle('hidden', mult <= 1 && sim.boostRem <= 0);
-    ui.hudFever.textContent = sim.boostRem > 0 ? '🐎 STAMPEDE' : `🔥 x${mult}`;
+    const showFever = mult > 1 || sim.boostRem > 0;
+    ui.hudFever.classList.toggle('hidden', !showFever);
+    if (showFever) {
+      const fKey = sim.boostRem > 0 ? 'stampede' : 'fire';
+      if (ui.hudFeverIcon && lastFeverIconKey !== fKey) {
+        ui.hudFeverIcon.innerHTML = iconSvg(fKey, 'ic-xs');
+        lastFeverIconKey = fKey;
+      }
+      if (ui.hudFeverText) {
+        ui.hudFeverText.textContent = sim.boostRem > 0 ? 'STAMPEDE' : `x${mult}`;
+      }
+    }
+
+    // Live Proximity Radar (#hud-milestone)
+    if (ui.hudMilestone) {
+      const canShowRadar = state === 'playing' && sim.alive && !sim.boss.active && sim.boostRem <= 0 && sim.feverTier <= 1;
+      let radarIconKey = '';
+      let radarText = '';
+      let radarUrgent = false;
+
+      if (canShowRadar) {
+        const toBoss = Math.ceil(sim.nextBossMeters - sim.distanceMeters);
+        const bossValid = toBoss >= 1 && toBoss <= 22;
+        const toBest = (sim.bestSignMeters > 0 && !sim.bestSignPassed)
+          ? Math.ceil(sim.bestSignMeters - sim.distanceMeters)
+          : Infinity;
+        const bestValid = toBest >= 1 && toBest <= 12;
+
+        if (bossValid && (!bestValid || toBoss <= toBest)) {
+          const nextBossDef = BOSS_SCHEDULE[sim.nextBossIdx % BOSS_SCHEDULE.length];
+          radarIconKey = icons && typeof icons.bossIcon === 'function' ? icons.bossIcon(nextBossDef.id) : 'fang';
+          radarText = `${nextBossDef.name} IN ${toBoss}M`;
+          radarUrgent = toBoss <= 10;
+        } else if (bestValid) {
+          radarIconKey = 'trophy';
+          radarText = `${toBest}M TO NEW RECORD`;
+          radarUrgent = toBest <= 6;
+        }
+      }
+
+      ui.hudMilestone.classList.toggle('hidden', !radarText);
+      if (radarText) {
+        if (ui.hudMilestoneIcon && lastHudMilestoneKey !== radarIconKey) {
+          ui.hudMilestoneIcon.innerHTML = iconSvg(radarIconKey, 'ic-xs');
+          lastHudMilestoneKey = radarIconKey;
+        }
+        if (ui.hudMilestoneText) ui.hudMilestoneText.textContent = radarText;
+        ui.hudMilestone.classList.toggle('urgent', radarUrgent);
+      }
+    }
+
     ui.hudTokensPill.classList.toggle('hidden', sim.runTotemTokens <= 0);
     ui.hudTokens.textContent = String(sim.runTotemTokens);
+
     const boostDisplayPct = sim.boostRem > 0
       ? Math.max(0, Math.min(100, (sim.boostRem / 4.0) * 100))
       : Math.max(0, Math.min(100, sim.boostMeter));
@@ -2330,11 +2657,79 @@
       boostTrack.classList.toggle('near-full', sim.boostRem <= 0 && sim.boostMeter >= 78 && sim.boostMeter < 100);
       boostTrack.classList.toggle('full', sim.boostRem > 0 || sim.boostMeter >= 100);
     }
+
+    const boostVisible = sim.boostMeter >= 100 || sim.boostRem > 0;
+    ui.btnBoost.classList.toggle('hidden', !boostVisible);
     ui.btnBoost.disabled = sim.boostMeter < 100 || sim.boostRem > 0;
 
     const mCfg = getActiveMountCfg();
     const cdFrac = mCfg.cd > 0 ? Math.max(0, Math.min(1, sim.throwCooldown / mCfg.cd)) : 0;
     ui.throwCdFill.style.width = `${Math.round(cdFrac * 100)}%`;
+
+    // Contextual Early-Run Button Coach Pulse
+    let duckCoach = false;
+    let throwCoach = false;
+    if (state === 'playing' && sim.alive) {
+      const coachEligible = (profile.telemetry.totalAttempts || 0) <= 3;
+      if ((coachEligible || !profile.coachDuckDone) && sim.duckTimer <= 0) {
+        for (const og of sim.overhangs) {
+          if (og.smashed || og.ducked) continue;
+          const distAhead = og.x - sim.llamaX;
+          if (distAhead >= 12 && distAhead <= 120) {
+            duckCoach = true;
+            break;
+          }
+        }
+        if (!duckCoach) {
+          for (const hk of sim.hawks) {
+            if (hk.state !== 'fly' || hk.y < 24) continue;
+            const distAhead = hk.x - sim.llamaX;
+            if (distAhead >= 12 && distAhead <= 145) {
+              duckCoach = true;
+              break;
+            }
+          }
+        }
+        if (!duckCoach) {
+          for (const bp of sim.bossProjectiles) {
+            if (bp.y < 24) continue;
+            const distAhead = bp.x - sim.llamaX;
+            if (distAhead >= 12 && distAhead <= 145) {
+              duckCoach = true;
+              break;
+            }
+          }
+        }
+      }
+
+      if ((coachEligible || !profile.coachThrowDone) && sim.throwCooldown <= 0) {
+        if (sim.boss.active && sim.boss.phase === 'fight') {
+          throwCoach = true;
+        }
+        if (!throwCoach) {
+          for (const o of sim.obstacles) {
+            if (o.smashed || !o.breakable) continue;
+            const distAhead = o.x - sim.llamaX;
+            if (distAhead >= 20 && distAhead <= 185) {
+              throwCoach = true;
+              break;
+            }
+          }
+        }
+        if (!throwCoach) {
+          for (const hk of sim.hawks) {
+            if (hk.state !== 'fly') continue;
+            const distAhead = hk.x - sim.llamaX;
+            if (distAhead >= 18 && distAhead <= 200) {
+              throwCoach = true;
+              break;
+            }
+          }
+        }
+      }
+    }
+    if (ui.btnDuck) ui.btnDuck.classList.toggle('btn-coach-pulse', duckCoach);
+    if (ui.btnThrow) ui.btnThrow.classList.toggle('btn-coach-pulse', throwCoach);
   }
 
   function drawItemToPreviewCanvas(targetCanvas, item) {
@@ -2356,7 +2751,13 @@
     ui.gachaRarity.style.background = rarityColors[pull.rarity] || '#8c5328';
     ui.gachaTitle.textContent = pull.item.name.toUpperCase();
     if (ui.gachaSlotTag) ui.gachaSlotTag.textContent = `${pull.item.slot.toUpperCase()} GEAR`;
-    ui.gachaStars.textContent = '★'.repeat(pull.newLevel) + '☆'.repeat(3 - pull.newLevel) + (pull.overflowCoins ? ` +${pull.overflowCoins} 🪙` : '');
+    const starsMarkup = icons && typeof icons.starsHtml === 'function'
+      ? icons.starsHtml(pull.newLevel, 3, 'ic-md')
+      : `${pull.newLevel}/3`;
+    const overflowMarkup = pull.overflowCoins
+      ? `<span class="gacha-overflow">+${pull.overflowCoins}${iconSvg('coin', 'ic-sm')}</span>`
+      : '';
+    ui.gachaStars.innerHTML = starsMarkup + overflowMarkup;
     drawItemToPreviewCanvas(ui.gachaPreviewCanvas, pull.item);
     ui.gacha.classList.remove('hidden');
     refreshHubMeta();
@@ -2443,14 +2844,22 @@
     });
   }
 
+  if (ui.btnMissionsToggle) {
+    ui.btnMissionsToggle.addEventListener('click', () => {
+      audio.play('tap');
+      hubMissionsExpanded = !hubMissionsExpanded;
+      refreshHubMeta();
+    });
+  }
+
   if (ui.btnInvite) {
     ui.btnInvite.addEventListener('click', async () => {
       audio.play('tap');
       const res = await platform.inviteFriend({ score: profile.telemetry.personalBest || 0, canvas });
       if (res && res.ok && res.method === 'clipboard') {
-        showSocialToast('INVITE LINK COPIED! 🤝');
+        showSocialToast('INVITE LINK COPIED!');
       } else if (res && res.ok && (res.method === 'fb_invite' || res.method === 'fb_context' || res.method === 'fb_share')) {
-        showSocialToast('INVITE SENT! 🤝');
+        showSocialToast('INVITE SENT!');
       }
     });
   }
@@ -2461,9 +2870,9 @@
       const score = (lastRunResult && lastRunResult.score) || profile.telemetry.personalBest || 0;
       const res = await platform.shareProgress({ score, canvas });
       if (res && res.ok && res.method === 'clipboard') {
-        showSocialToast('CHALLENGE LINK COPIED! 📤');
+        showSocialToast('CHALLENGE LINK COPIED!');
       } else if (res && res.ok && res.method === 'fb_share') {
-        showSocialToast('CHALLENGE SHARED! 📤');
+        showSocialToast('CHALLENGE SHARED!');
       }
     });
   }
@@ -2735,6 +3144,10 @@
       profile.owned = pick.owned || {};
       if (!Array.isArray(pick.missions) || pick.missions.length !== 3) {
         profile.missions = generateInitialMissions(profile.rank);
+      } else {
+        for (const m of profile.missions) {
+          m.icon = icons && typeof icons.missionIcon === 'function' ? icons.missionIcon(m.type) : 'star';
+        }
       }
       sim.biomeIndex = profile.preferredBiome || 0;
     } else {
@@ -2742,13 +3155,14 @@
       persistImmediate();
     }
 
+    syncDailyCampfireStreak();
     if (modalsUi && modalsUi.paintStoreArt) modalsUi.paintStoreArt();
     showOnly('hub');
     refreshHubMeta();
     updateMuteIcon();
     render(performance.now());
     await platform.signalGameReady();
-    if (state === 'hub') platform.showBanner?.();
+    if (state === 'hub' && (profile.telemetry.totalAttempts || 0) >= 1) platform.showBanner?.();
     global.requestAnimationFrame(loop);
   }
 
